@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write # baseline-refresh commits from main pushes
+  contents: read
 
 jobs:
   meta:
@@ -67,18 +67,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Enforce snapshot baselines (pull requests)
-        if: github.event_name == 'pull_request'
+      # Enforced on BOTH pull requests and main pushes: a layout change must
+      # fail CI until baselines are refreshed deliberately via the dedicated
+      # "Update visual baselines" workflow (which opens a review PR).
+      - name: Enforce snapshot baselines (PRs and main)
         run: npm test
-      - name: Refresh snapshot baselines (main)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: npm run test:update
-      - name: Commit refreshed baselines
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: "chore(visual): refresh snapshot baselines [skip ci]"
-          file_pattern: "tests/visual.spec.mjs-snapshots/*"
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
