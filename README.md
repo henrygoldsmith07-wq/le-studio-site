@@ -1,5 +1,9 @@
 # Le Studio — family hub (marketing site)
 
+**Production: https://henrygoldsmith07-wq.github.io/le-studio-site/**
+(GitHub Pages, deployed automatically on every push to `main` by
+`.github/workflows/pages.yml`, with a serve + metadata smoke test.)
+
 Static landing page for the Le Studio product family:
 
 - **Le Studio French** (`henrygoldsmith07-wq/french-practice`)
@@ -11,9 +15,21 @@ CI tooling only; the deployed artifact stays plain static files.
 
 ## Deploy
 
-Vercel project, Framework Preset: **Other**, no build command, output
-directory `.` (repo root). Cache headers for images/assets/data live in
-`vercel.json`.
+GitHub Pages is the single permanent production address. The canonical URL,
+Open Graph/Twitter metadata, JSON-LD ids, `sitemap.xml`, `robots.txt` and the
+post-deploy smoke test all derive from it (`SITE_URL` in
+`scripts/validate-meta.mjs`). Vercel may still host PR previews but is never
+canonical; if you redeploy the hub there instead, change `SITE_URL` and run a
+search-and-replace of the old production origin across
+`index.html sitemap.xml robots.txt`.
+
+## Product URLs come from GitHub
+
+CTAs carry `data-home-repo`; their `href` must match the `homepage` field of
+the corresponding GitHub repo (validated in CI against `data/products.json`,
+self-healed client-side by `assets/app.js`). To change where a CTA points,
+set the repo's homepage on GitHub — freshness picks it up; do not hand-edit
+the page.
 
 ## CI
 

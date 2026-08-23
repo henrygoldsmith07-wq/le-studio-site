@@ -1,0 +1,52 @@
+name: Deploy to GitHub Pages
+
+# The single permanent production address:
+#   https://henrygoldsmith07-wq.github.io/le-studio-site/
+# Every canonical/OG/JSON-LD/sitemap reference points here. Vercel previews
+# remain available for PRs but are never canonical.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  pages: write
+  id-token: write
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site (whitelist — CI tooling stays out of production)
+        run: |
+          mkdir -p _site
+          cp index.html robots.txt sitemap.xml _site/
+          cp -r assets data screenshots _site/
+          cp icon.svg icon-192.png icon-192.webp icon-512.png icon-512.webp _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Post-deploy smoke test (production must serve)
+        run: |
+          url="${{ steps.deployment.outputs.page_url }}"
+          for i in 1 2 3 4 5 6; do
+            sleep 15
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$url")
+            echo "attempt $i: GET $url -> $code"
+            [ "$code" = "200" ] && ok=1 && break
+          done
+          [ "${ok:-0}" = "1" ] || { echo "production never served 200"; exit 1; }
+          SITE_URL="$url" node scripts/validate-meta.mjs

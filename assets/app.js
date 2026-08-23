@@ -53,6 +53,17 @@
         var text = liveLine(p);
         if (text) nodes[i].textContent = text;
       }
+      // self-healing CTA targets: when GitHub reports a homepage that differs
+      // from the hardcoded href (e.g. after a redeploy under a new domain),
+      // update the link in place.
+      var ctas = document.querySelectorAll("a[data-home-repo]");
+      for (var k = 0; k < ctas.length; k++) {
+        var home = data.products[ctas[k].getAttribute("data-home-repo")];
+        if (home && typeof home.homepage === "string" && home.homepage &&
+            ctas[k].getAttribute("href") !== home.homepage) {
+          ctas[k].setAttribute("href", home.homepage);
+        }
+      }
     })
     .catch(function () {});
 

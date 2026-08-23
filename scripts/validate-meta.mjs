@@ -11,7 +11,7 @@ import { readFileSync, existsSync } from "node:fs";
 
 const SITE = (
   process.env.SITE_URL ||
-  "https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app"
+  "https://henrygoldsmith07-wq.github.io/le-studio-site"
 ).replace(/\/+$/, "");
 
 const errors = [];
@@ -91,12 +91,9 @@ if (graph) {
   if (faq) need((faq.mainEntity ?? []).length >= 4, "FAQPage needs >=4 questions");
 
   // every URL/@id anywhere in the graph must be absolute https on an allowed origin
-  const origins = [
-    SITE,
-    "https://claude-code-alpha-nine.vercel.app",
-    "https://solstice-calendar.vercel.app",
-    "https://github.com",
-  ];
+  const origins = [SITE, "https://henrygoldsmith07-wq.github.io", "https://github.com"];
+  const originOk = (v) =>
+    origins.some((o) => v.startsWith(o)) || /^https:\/\/[a-z0-9-]+\.vercel\.app/.test(v);
   (function walk(node) {
     if (typeof node === "string") return;
     if (Array.isArray(node)) return node.forEach(walk);
@@ -104,7 +101,7 @@ if (graph) {
       for (const [k, v] of Object.entries(node)) {
         if ((k === "url" || k === "@id") && typeof v === "string" && v !== "") {
           need(
-            /^https:\/\//.test(v) && origins.some((o) => v.startsWith(o)),
+            /^https:\/\//.test(v) && originOk(v),
             `structured-data ${k} not absolute/allowed: "${v}"`
           );
         } else walk(v);
@@ -163,6 +160,21 @@ try {
 }
 for (const repo of [...html.matchAll(/data-live-repo=["']([^"']+)["']/g)].map((m) => m[1])) {
   if (products) need(repo in products.products, `page references repo with no data entry: ${repo}`);
+}
+
+// CTA hrefs must agree with the homepages GitHub reports for their repos —
+// one source of truth for product URLs, refreshed by the freshness workflow.
+const normUrl = (u) => String(u ?? "").replace(/\/+$/, "");
+for (const m of html.matchAll(/<a[^>]+data-home-repo=["']([^"']+)["'][^>]*>/g)) {
+  const tag = m[0];
+  const repo = m[1];
+  const href = tag.match(/href=["']([^"']+)["']/i)?.[1];
+  const home = products?.products?.[repo]?.homepage;
+  if (!home) continue; // repo has no registered homepage yet — nothing to enforce
+  need(
+    normUrl(href) === normUrl(home),
+    `CTA for ${repo} points at "${href}" but GitHub reports homepage "${home}"`
+  );
 }
 if (products) {
   const wired = new Set([...html.matchAll(/data-live-repo=["']([^"']+)["']/g)].map((m) => m[1]));

@@ -1,17 +1,18 @@
 # Links excluded from broken-link checks (one URL prefix per line, # = comment).
 #
-# NOTE (2026-08-22): every Vercel project below currently answers HTTP 404
-# (DEPLOYMENT_NOT_FOUND) following the 2026-08-21 app migration. The URLs stay
-# on the page because they are the registered canonical addresses.
-# DELETE a line here as soon as its deployment is live again — the checker
-# will then guard it like any other link.
-https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app
-https://claude-code-alpha-nine.vercel.app
-https://claude-code-5crn.vercel.app
-https://daily-debate-site-henrygoldsmith07-9188s-projects.vercel.app
-https://forq-site-henrygoldsmith07-9188s-projects.vercel.app
+# The production hub is https://henrygoldsmith07-wq.github.io/le-studio-site/
+# (GitHub Pages, deployed by .github/workflows/pages.yml) — NOT ignored.
+#
+# Remaining exclusions are product URLs whose registered address exists but
+# does not serve yet. Delete the line once the target answers 200.
+
+# App deploys but returns HTTP 500 (server error, not DEPLOYMENT_NOT_FOUND).
+https://daily-debate-brown.vercel.app
+
+# No verified new address yet: repo has no homepage field in GitHub and the
+# legacy deployment is gone. Set the repo's homepage on GitHub — freshness
+# will pull it into data/products.json and the CTA self-heals from there.
 https://reflect-site-henrygoldsmith07-9188s-projects.vercel.app
-https://revise-site-henrygoldsmith07-9188s-projects.vercel.app
 https://rtk-site-henrygoldsmith07-9188s-projects.vercel.app
 
 # Private repo — GitHub answers 404 to anonymous crawlers. Remove this line

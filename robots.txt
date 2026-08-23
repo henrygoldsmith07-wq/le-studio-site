@@ -1,4 +1,4 @@
-User-agent: *
+﻿User-agent: *
 Allow: /
 
-Sitemap: https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/sitemap.xml
+Sitemap: https://henrygoldsmith07-wq.github.io/le-studio-site/sitemap.xml
