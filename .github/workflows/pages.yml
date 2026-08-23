@@ -6,8 +6,9 @@ name: Deploy to GitHub Pages
 # remain available for PRs but are never canonical.
 
 on:
-  push:
-    branches: [main]
+  # Disabled for scheduled pushes: GitHub Pages is unavailable while the repo
+  # is private, and production is moving to Vercel instead. Kept for manual
+  # dispatch in case Pages becomes viable again (public repo or paid plan).
   workflow_dispatch:
 
 permissions:
