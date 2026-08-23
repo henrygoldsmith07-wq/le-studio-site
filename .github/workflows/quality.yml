@@ -42,6 +42,7 @@ jobs:
           args: >-
             --no-progress --max-retries 3 --timeout 20
             --user-agent 'le-studio-site-link-checker'
+            --root-dir "${{ github.workspace }}"
             './index.html'
           fail: true
           format: markdown
