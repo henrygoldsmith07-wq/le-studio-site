@@ -34,10 +34,14 @@ jobs:
       - name: Check every outbound link
         uses: lycheeverse/lychee-action@v2
         with:
+          # .lycheeignore is picked up automatically from the working
+          # directory. Passing it explicitly used to work but the flag is gone
+          # in lychee v2, which rejected the whole invocation with
+          # "unexpected argument '--ignore-file' found" and exit 2 -- so the
+          # link check never actually ran.
           args: >-
             --no-progress --max-retries 3 --timeout 20
             --user-agent 'le-studio-site-link-checker'
-            --ignore-file '.lycheeignore'
             './index.html'
           fail: true
           format: markdown

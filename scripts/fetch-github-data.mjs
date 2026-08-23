@@ -41,7 +41,11 @@ async function gh(pathname, attempt = 1) {
     await new Promise((r) => setTimeout(r, wait));
     return gh(pathname, attempt + 1);
   }
-  if (!res.ok) throw new Error(`${pathname} -> HTTP ${res.status}`);
+  if (!res.ok) {
+    const err = new Error(`${pathname} -> HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
   return res.json();
 }
 
@@ -53,6 +57,14 @@ async function main() {
 
   const products = {};
   const failures = [];
+  // A 404 means this token cannot see the repo -- every private project in
+  // REPOS answers that way, because a workflow's GITHUB_TOKEN is scoped to the
+  // repository it runs in and cannot read other private repos. That is the
+  // steady state here, not a transient error, and a site showing *public*
+  // product status has nothing to display for a private repo anyway. Treat it
+  // as "not publicly listable" and keep going; genuine failures (5xx, rate
+  // limiting, network) still fail the job so real breakage stays visible.
+  const unlisted = [];
 
   await Promise.all(
     REPOS.map(async (repo) => {
@@ -79,7 +91,8 @@ async function main() {
         products[repo] = entry;
         console.log(`  ok: ${repo} (stars: ${entry.stars})`);
       } catch (e) {
-        failures.push(`${repo}: ${e.message}`);
+        if (e.status === 404) unlisted.push(repo);
+        else failures.push(`${repo}: ${e.message}`);
         if (previous[repo]) {
           products[repo] = previous[repo];
           console.warn(`  kept previous data for ${repo}`);
@@ -95,6 +108,10 @@ async function main() {
     JSON.stringify({ generatedAt: new Date().toISOString(), source: "api.github.com", products: ordered }, null, 2) + "\n"
   );
   console.log(`fetch-github-data: wrote ${Object.keys(ordered).length} entr(ies) -> data/products.json`);
+
+  if (unlisted.length) {
+    console.log(`  not visible to this token (private or removed): ${unlisted.join(", ")}`);
+  }
 
   if (failures.length) {
     for (const f of failures) console.error(`  fail: ${f}`);
