@@ -1,0 +1,26 @@
+{
+  "name": "le-studio-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Le Studio family hub - static marketing site, no build step",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "validate": "node scripts/validate-meta.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:links:offline": "node scripts/check-links.mjs --offline",
+    "fetch:data": "node scripts/fetch-github-data.mjs",
+    "images": "node scripts/optimize-images.mjs",
+    "shots": "node scripts/capture-screenshots.mjs",
+    "serve": "node scripts/serve.mjs 4173",
+    "test": "playwright test",
+    "test:update": "playwright test --update-snapshots"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.49.0",
+    "sharp": "^0.33.5"
+  }
+}

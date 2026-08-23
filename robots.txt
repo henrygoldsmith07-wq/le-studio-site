@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/sitemap.xml

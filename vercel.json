@@ -4,5 +4,24 @@
   "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": false,
-  "ignoreCommand": "node \"$(git rev-parse --show-toplevel)/scripts/vercel-ignore.mjs\" --project le-studio-site"
+  "headers": [
+    {
+      "source": "/(.*)\\.(png|webp|svg|jpg|jpeg|gif|ico)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/data/(products\\.json)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=1800, stale-while-revalidate=86400" }
+      ]
+    }
+  ]
 }

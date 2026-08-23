@@ -1,0 +1,52 @@
+name: Deploy preview validation
+
+# Validates Vercel preview deployments automatically (via deployment_status
+# events posted by the Vercel GitHub integration) or any URL on demand.
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Full URL to validate
+        required: true
+
+concurrency:
+  group: preview-${{ github.event.deployment_status.environment_url || github.event.inputs.url }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  validate-preview:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'deployment_status' &&
+       github.event.deployment_status.state == 'success' &&
+       github.event.deployment_status.environment_url != '')
+    runs-on: ubuntu-latest
+    env:
+      PREVIEW_URL: ${{ github.event.deployment_status.environment_url || github.event.inputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Reachability of SEO plumbing
+        run: |
+          for path in "" "robots.txt" "sitemap.xml"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "${PREVIEW_URL}/${path}")
+            echo "/${path} -> ${code}"
+            [ "$code" = "200" ] || { echo "missing ${PREVIEW_URL}/${path}"; exit 1; }
+          done
+
+      - name: Broken-link + anchor check against the preview
+        run: node scripts/check-links.mjs --url "$PREVIEW_URL"
+
+      - name: Lighthouse against the preview
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: ${{ env.PREVIEW_URL }}
+          configPath: lighthouserc.json
+          uploadArtifacts: true

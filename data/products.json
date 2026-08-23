@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-08-22T17:53:51.260Z",
+  "source": "api.github.com",
+  "products": {
+    "henrygoldsmith07-wq/arise": {
+      "repo": "henrygoldsmith07-wq/arise",
+      "url": "https://github.com/henrygoldsmith07-wq/arise",
+      "homepage": "https://arise-jet-six.vercel.app",
+      "description": "Moved out of Ruflo monorepo",
+      "stars": 0,
+      "forks": 0,
+      "openIssues": 0,
+      "pushedAt": "2026-08-22T17:09:00Z",
+      "archived": false,
+      "license": null
+    },
+    "henrygoldsmith07-wq/daily-debate": {
+      "repo": "henrygoldsmith07-wq/daily-debate",
+      "url": "https://github.com/henrygoldsmith07-wq/daily-debate",
+      "homepage": "https://daily-debate-brown.vercel.app",
+      "description": "Moved out of Ruflo monorepo",
+      "stars": 0,
+      "forks": 0,
+      "openIssues": 0,
+      "pushedAt": "2026-08-22T12:22:14Z",
+      "archived": false,
+      "license": null
+    },
+    "henrygoldsmith07-wq/emotion-tracker": {
+      "repo": "henrygoldsmith07-wq/emotion-tracker",
+      "url": "https://github.com/henrygoldsmith07-wq/emotion-tracker",
+      "homepage": null,
+      "description": "Moved out of Ruflo monorepo",
+      "stars": 0,
+      "forks": 0,
+      "openIssues": 0,
+      "pushedAt": "2026-08-22T17:15:14Z",
+      "archived": false,
+      "license": null
+    },
+    "henrygoldsmith07-wq/food-shopping-os": {
+      "repo": "henrygoldsmith07-wq/food-shopping-os",
+      "url": "https://github.com/henrygoldsmith07-wq/food-shopping-os",
+      "homepage": "https://food-shopping-os.vercel.app",
+      "description": "Moved out of Ruflo monorepo",
+      "stars": 0,
+      "forks": 0,
+      "openIssues": 0,
+      "pushedAt": "2026-08-21T17:28:01Z",
+      "archived": false,
+      "license": null
+    },
+    "henrygoldsmith07-wq/french-practice": {
+      "repo": "henrygoldsmith07-wq/french-practice",
+      "url": "https://github.com/henrygoldsmith07-wq/french-practice",
+      "homepage": "https://french-practice-ivory.vercel.app",
+      "description": "Moved out of Ruflo monorepo",
+      "stars": 0,
+      "forks": 0,
+      "openIssues": 0,
+      "pushedAt": "2026-08-22T12:39:48Z",
+      "archived": false,
+      "license": null
+    },
+    "henrygoldsmith07-wq/revise": {
+      "repo": "henrygoldsmith07-wq/revise",
+      "url": "https://github.com/henrygoldsmith07-wq/revise",
+      "homepage": "https://revise-gray.vercel.app",
+      "description": "Moved out of Ruflo monorepo",
+      "stars": 0,
+      "forks": 0,
+      "openIssues": 0,
+      "pushedAt": "2026-08-22T12:48:26Z",
+      "archived": false,
+      "license": null
+    },
+    "henrygoldsmith07-wq/rtk": {
+      "repo": "henrygoldsmith07-wq/rtk",
+      "url": "https://github.com/henrygoldsmith07-wq/rtk",
+      "homepage": "https://revise-3bj4.vercel.app",
+      "description": "Moved out of Ruflo monorepo",
+      "stars": 0,
+      "forks": 0,
+      "openIssues": 0,
+      "pushedAt": "2026-08-22T05:25:35Z",
+      "archived": false,
+      "license": null
+    },
+    "henrygoldsmith07-wq/solstice-calendar": {
+      "repo": "henrygoldsmith07-wq/solstice-calendar",
+      "url": "https://github.com/henrygoldsmith07-wq/solstice-calendar",
+      "homepage": "https://solstice-calendar.vercel.app",
+      "description": "Local-first calendar web app — no account, no server, no tracking. Drag & drop, recurrence, natural-language quick add, .ics import/export.",
+      "stars": 0,
+      "forks": 0,
+      "openIssues": 0,
+      "pushedAt": "2026-08-22T14:07:25Z",
+      "archived": false,
+      "license": null
+    }
+  }
+}

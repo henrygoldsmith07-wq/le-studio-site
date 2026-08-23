@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Le Studio — Calm tools for learning, time and food</title>
 <meta name="description" content="Le Studio product family: speak French every day, plan time with Chrono, eat honestly with Forq. Free cores, private by default, offline-capable.">
+<meta name="robots" content="index,follow">
 <link rel="canonical" href="https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
@@ -16,6 +17,7 @@
 <meta property="og:image" content="https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="Le Studio app icon">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
@@ -23,6 +25,8 @@
 <meta name="twitter:title" content="Le Studio — French, Chrono & Forq">
 <meta name="twitter:description" content="Speak French, protect your calendar, plan meals honestly. Local-first tools with a calm monochrome design.">
 <meta name="twitter:image" content="https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/icon-512.png">
+<meta name="twitter:image:alt" content="Le Studio app icon">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <link rel="icon" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
@@ -38,28 +42,40 @@
   }
   * { box-sizing:border-box; margin:0; }
   body { background:var(--ls-bg); color:var(--ls-ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; }
-  .wrap { max-width:1020px; margin:0 auto; padding:0 22px; }
+  .wrap { max-width:1020px; margin:0 auto; padding:0 clamp(16px,4vw,22px); }
   a:focus-visible, button:focus-visible { outline:2px solid var(--ls-ink); outline-offset:3px; }
   .skip { position:absolute; left:-9999px; }
   .skip:focus { position:fixed; left:12px; top:12px; z-index:100; padding:10px 14px; background:var(--ls-ink); color:var(--ls-bg); border-radius:10px; text-decoration:none; font-weight:700; font-size:14px; }
-  header { padding:18px 0; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  [id] { scroll-margin-top:76px; }
+  header { position:sticky; top:0; z-index:50; background:var(--ls-bg); background:color-mix(in srgb, var(--ls-bg) 86%, transparent); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); padding:14px 0; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
   header img { width:34px; height:34px; border-radius:9px; }
-  header b { font-size:17px; letter-spacing:-.01em; }
-  header nav { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  header nav a { color:var(--ls-ink2); text-decoration:none; font-size:13px; font-weight:600; padding:8px 10px; }
-  header nav a:hover { color:var(--ls-ink); }
-  .hero { text-align:center; padding:48px 0 36px; }
+  header b { font-size:17px; letter-spacing:-.01em; white-space:nowrap; }
+  header nav { margin-left:auto; display:flex; gap:2px; flex-wrap:wrap; align-items:center; }
+  header nav a { color:var(--ls-ink2); text-decoration:none; font-size:13px; font-weight:600; padding:10px 12px; min-height:44px; display:inline-flex; align-items:center; white-space:nowrap; border-radius:12px; transition:color .15s ease, background-color .15s ease; }
+  header nav a:hover { color:var(--ls-ink); background-color:color-mix(in srgb, var(--ls-line) 45%, transparent); }
+  header nav a.cta { background:var(--ls-ink); color:var(--ls-bg); padding:10px 16px; }
+  header nav a.cta:hover { background:var(--ls-ink); opacity:.85; transform:none; }
+  @media (max-width:720px) {
+    header { padding-bottom:6px; row-gap:0; }
+    header nav { order:3; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; width:calc(100% + clamp(32px,8vw,44px)); margin:2px calc(clamp(16px,4vw,22px) * -1) 0; padding:2px clamp(16px,4vw,22px) 4px; scroll-snap-type:x proximity; scrollbar-width:none; gap:0; justify-content:flex-start; }
+    header nav::-webkit-scrollbar { display:none; }
+    header nav > * { scroll-snap-align:start; flex:0 0 auto; }
+  }
+  .hero { text-align:center; padding:clamp(36px,7vw,56px) 0 clamp(28px,5vw,40px); }
   .hero img { width:84px; height:84px; border-radius:22px; box-shadow:0 12px 40px rgba(0,0,0,.18); }
   h1 { font-size:clamp(30px,6vw,52px); font-weight:800; letter-spacing:-.03em; line-height:1.1; margin:22px 0 12px; }
   .hero p.sub { font-size:clamp(15px,2.4vw,19px); color:var(--ls-ink2); max-width:640px; margin:0 auto 26px; }
   a.cta { display:inline-block; background:var(--ls-ink); color:var(--ls-bg); font-weight:700; text-decoration:none; padding:13px 26px; border-radius:14px; font-size:15px; transition:opacity .15s ease, transform .15s ease; }
   a.cta:hover { opacity:.85; transform:translateY(-1px); }
-  a.ghost { display:inline-block; color:var(--ls-ink); text-decoration:none; font-weight:600; padding:13px 20px; font-size:15px; }
+  a.ghost { display:inline-block; color:var(--ls-ink); text-decoration:none; font-weight:600; padding:13px 20px; font-size:15px; min-height:44px; display:inline-flex; align-items:center; }
   .products { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; padding:12px 0 40px; }
+  @media (max-width:400px) { .products { grid-template-columns:1fr; } }
   .product { background:var(--ls-surface); border:1px solid var(--ls-line); border-radius:20px; padding:22px; display:flex; flex-direction:column; gap:10px; }
   .product h2 { font-size:18px; letter-spacing:-.02em; display:flex; align-items:center; gap:10px; }
   .product p { font-size:14px; color:var(--ls-ink2); flex:1; }
   .product .meta { font-size:12px; color:var(--ls-ink3); font-weight:600; }
+  .live { font-size:12px; color:var(--ls-ink3); font-weight:600; letter-spacing:.01em; }
+  .live:not(:empty)::before { content:""; display:inline-block; width:6px; height:6px; border-radius:50%; background:currentColor; opacity:.55; margin-right:7px; vertical-align:1px; }
   .ic { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
   h2.sec { text-align:center; font-size:clamp(22px,4vw,30px); letter-spacing:-.02em; margin:40px 0 8px; }
   p.secsub { text-align:center; color:var(--ls-ink2); margin-bottom:22px; }
@@ -72,7 +88,7 @@
   .stat b { display:block; font-size:26px; letter-spacing:-.02em; }
   .stat span { font-size:12px; color:var(--ls-ink3); }
   .shots { display:flex; gap:16px; justify-content:center; padding:18px 0 8px; flex-wrap:wrap; }
-  .shots img { width:min(250px,80vw); border-radius:22px; border:1px solid var(--ls-line); box-shadow:0 18px 50px rgba(0,0,0,.15); }
+  .shots img { width:min(250px,80vw); height:auto; border-radius:22px; border:1px solid var(--ls-line); box-shadow:0 18px 50px rgba(0,0,0,.15); }
   .privacy, .faq { background:var(--ls-surface); border:1px solid var(--ls-line); border-radius:22px; padding:28px; margin:48px 0; }
   .privacy { text-align:center; }
   .privacy h2, .faq h2 { font-size:clamp(20px,3.5vw,26px); letter-spacing:-.02em; margin-bottom:8px; }
@@ -80,56 +96,142 @@
   .pill { display:inline-block; background:var(--ls-bg); border:1px solid var(--ls-line); border-radius:999px; padding:6px 14px; font-size:12px; font-weight:600; color:var(--ls-ink2); margin:0 4px 12px; }
   details { border-top:1px solid var(--ls-line); padding:12px 0; }
   details:first-of-type { border-top:0; }
-  summary { cursor:pointer; font-weight:700; font-size:14px; list-style:none; }
+  summary { cursor:pointer; font-weight:700; font-size:14px; list-style:none; min-height:44px; display:flex; align-items:center; }
   summary::-webkit-details-marker { display:none; }
   details p { margin-top:8px; font-size:13px; color:var(--ls-ink2); }
   footer { border-top:1px solid var(--ls-line); padding:26px 0 40px; text-align:center; color:var(--ls-ink3); font-size:12px; margin-top:24px; }
   footer a { color:var(--ls-ink2); }
   @media (prefers-reduced-motion: reduce) {
-    a.cta { transition:none; }
+    a.cta, header nav a { transition:none; }
     a.cta:hover { transform:none; }
   }
 </style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Le Studio",
-  "url": "https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/",
-  "description": "Le Studio product family: speak French every day, plan time with Chrono, eat honestly with Forq. Free cores, private by default, offline-capable.",
-  "image": "https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/icon-512.png",
-  "applicationCategory": "EducationalApplication",
-  "operatingSystem": "Web",
-  "isAccessibleForFree": true,
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "GBP"
-  }
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/#organisation",
+      "name": "Le Studio",
+      "url": "https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/#website",
+      "url": "https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/",
+      "name": "Le Studio",
+      "inLanguage": "en-GB",
+      "publisher": { "@id": "https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/#organisation" }
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/#products",
+      "name": "Le Studio product family",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Le Studio French",
+            "url": "https://claude-code-alpha-nine.vercel.app/",
+            "description": "Voice roleplay with an AI partner, a 60-lesson path, 520+ SRS flashcards, grammar, listening and culture. Free, private, installable PWA.",
+            "image": "https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/icon-512.png",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Chrono",
+            "url": "https://solstice-calendar.vercel.app/",
+            "description": "A monochrome calendar with week/day views, recurrence, free-slot heuristics and ICS import/export. Everything stays in your browser.",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Forq",
+            "url": "https://github.com/henrygoldsmith07-wq/food-shopping-os",
+            "description": "Plan, shop, cook and log food honestly. Meal plans export to calendar (.ics) for Chrono or any other app. Local-first; household sync optional.",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Web",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do I need an account?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No for French and Chrono. Forq works without an account; signing in only enables optional household sync and server AI." }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the Groq key do?",
+          "acceptedAnswer": { "@type": "Answer", "text": "In French, AI conversation and scoring use your own free Groq API key stored only in localStorage. Without a key, Mock Mode explores the full app offline." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Chrono and Forq work together?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes via open formats: Forq exports a meal plan as .ics; Chrono imports ICS. Neither reads the other’s private storage without an export you trigger." }
+        },
+        {
+          "@type": "Question",
+          "name": "What will you never build?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Fake retailer prices, DNA-based diet claims, employer wellness spying, or forced login walls on offline cores. Forq’s in-app capability register says this plainly." }
+        }
+      ]
+    }
+  ]
 }
 </script>
+<script src="./assets/app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#products">Skip to products</a>
 <div class="wrap">
   <header>
-    <img src="./icon-192.png" alt="" aria-hidden="true">
+    <img src="./icon-192.png" alt="" aria-hidden="true" width="192" height="192" decoding="async">
     <b>Le Studio</b>
     <nav aria-label="Products">
       <a href="#french">French</a>
       <a href="#chrono">Chrono</a>
       <a href="#forq">Forq</a>
       <a href="#faq">FAQ</a>
-      <a class="cta" href="https://claude-code-alpha-nine.vercel.app/">Open French app</a>
+      <a class="cta" data-cta="nav-open-french" href="https://claude-code-alpha-nine.vercel.app/">Open French app</a>
     </nav>
   </header>
 
   <section class="hero">
-    <img src="./icon-192.png" alt="" aria-hidden="true">
+    <img src="./icon-192.png" alt="" aria-hidden="true" width="192" height="192" fetchpriority="high" decoding="async">
     <h1>Calm tools.<br>Honest by design.</h1>
     <p class="sub">Le Studio is a small product family: speak French every day, protect your calendar, plan meals without fake health theatre. Local-first cores. Optional cloud only when you opt in.</p>
-    <a class="cta" href="#products">Explore the family</a>
-    <a class="ghost" href="#french">Jump to French ↓</a>
+    <a class="cta" data-cta="hero-explore" href="#products">Explore the family</a>
+    <a class="ghost" data-cta="hero-jump-french" href="#french">Jump to French ↓</a>
   </section>
 
   <section class="products" id="products" aria-label="Products">
@@ -140,7 +242,8 @@
       </h2>
       <p>Voice roleplay with an AI partner, a 60-lesson path, 520+ SRS flashcards, grammar, listening and culture. Free, private, installable PWA.</p>
       <p class="meta">No account · Optional free Groq key · Works offline</p>
-      <a class="cta" href="https://claude-code-alpha-nine.vercel.app/">Start speaking</a>
+      <p class="live" data-live-repo="henrygoldsmith07-wq/french-practice"></p>
+      <a class="cta" data-cta="french-start" href="https://claude-code-alpha-nine.vercel.app/">Start speaking</a>
     </article>
     <article class="product" id="chrono">
       <h2>
@@ -149,7 +252,8 @@
       </h2>
       <p>A monochrome calendar with week/day views, recurrence, free-slot heuristics and ICS import/export. Everything stays in your browser.</p>
       <p class="meta">No account · ICS in/out · UK defaults</p>
-      <a class="cta" href="https://github.com/henrygoldsmith07-wq/chrono-calendar">Open Chrono repo</a>
+      <p class="live" data-live-repo="henrygoldsmith07-wq/solstice-calendar"></p>
+      <a class="cta" data-cta="chrono-open-app" href="https://solstice-calendar.vercel.app/">Open Chrono</a>
     </article>
     <article class="product" id="forq">
       <h2>
@@ -158,7 +262,8 @@
       </h2>
       <p>Plan, shop, cook and log food honestly. Meal plans export to calendar (.ics) for Chrono or any other app. Local-first; household sync optional.</p>
       <p class="meta">No demo fake data · Capability register · Optional account</p>
-      <a class="cta" href="https://github.com/henrygoldsmith07-wq/Claude-Code/tree/main/apps/food-shopping-os">Open Forq in repo</a>
+      <p class="live" data-live-repo="henrygoldsmith07-wq/food-shopping-os"></p>
+      <a class="cta" data-cta="forq-open-repo" href="https://github.com/henrygoldsmith07-wq/food-shopping-os">Open Forq in repo</a>
     </article>
   </section>
 
@@ -170,37 +275,43 @@
         <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Revise</h2>
         <p>2,216 spec statements, FSRS, instant mark-scheme marking and a single highest-value recommender. WJEC, AQA, Edexcel and OCR at GCSE and A-level.</p>
         <p class="meta">IndexedDB-first · FSRS · validator in CI</p>
-        <a class="cta" href="https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/">Visit Revise site</a>
+        <p class="live" data-live-repo="henrygoldsmith07-wq/revise"></p>
+        <a class="cta" data-cta="visit-revise" href="https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/">Visit Revise site</a>
       </article>
       <article class="product">
         <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16l6-10 6 10H6z"/><path d="M12 16v4"/></svg>Arise</h2>
         <p>Offline-first training — 39 exercises, programs that become dated sessions, load-tracked sets and history-derived attributes.</p>
         <p class="meta">Vite + React · PWA · no backend</p>
-        <a class="cta" href="https://claude-code-5crn.vercel.app/">Visit Arise site</a>
+        <p class="live" data-live-repo="henrygoldsmith07-wq/arise"></p>
+        <a class="cta" data-cta="visit-arise" href="https://claude-code-5crn.vercel.app/">Visit Arise site</a>
       </article>
       <article class="product">
         <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h10"/><path d="M12 8v8"/></svg>Reflect</h2>
         <p>Not a mood tracker — a thinking tool. 8-stage pipeline with hedged bias language, evidence for and against each reading.</p>
         <p class="meta">Next.js · Anthropic · localStorage</p>
-        <a class="cta" href="https://reflect-site-henrygoldsmith07-9188s-projects.vercel.app/">Visit Reflect site</a>
+        <p class="live" data-live-repo="henrygoldsmith07-wq/emotion-tracker"></p>
+        <a class="cta" data-cta="visit-reflect" href="https://reflect-site-henrygoldsmith07-9188s-projects.vercel.app/">Visit Reflect site</a>
       </article>
       <article class="product">
         <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v8a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M8 21V13M16 3v18M16 8h3"/></svg>Forq</h2>
         <p>Plan, shop, cook and log honestly. Starts empty; meal plans export to .ics for any calendar.</p>
         <p class="meta">Next.js 15 · Upstash · local-first</p>
-        <a class="cta" href="https://forq-site-henrygoldsmith07-9188s-projects.vercel.app/">Visit Forq site</a>
+        <p class="live" data-live-repo="henrygoldsmith07-wq/food-shopping-os"></p>
+        <a class="cta" data-cta="visit-forq" href="https://forq-site-henrygoldsmith07-9188s-projects.vercel.app/">Visit Forq site</a>
       </article>
       <article class="product">
         <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Daily Debate</h2>
         <p>Daily proposition, five rounds vs AI or another player, judged on an argument graph that explains the win.</p>
         <p class="meta">Next.js · Supabase · Anthropic</p>
-        <a class="cta" href="https://daily-debate-site-henrygoldsmith07-9188s-projects.vercel.app/">Visit Debate site</a>
+        <p class="live" data-live-repo="henrygoldsmith07-wq/daily-debate"></p>
+        <a class="cta" data-cta="visit-debate" href="https://daily-debate-site-henrygoldsmith07-9188s-projects.vercel.app/">Visit Debate site</a>
       </article>
       <article class="product">
         <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16"/><rect x="4" y="4" width="16" height="16" rx="2"/></svg>RTK</h2>
         <p>Tiny CLI that cuts noisy tool output by 99% with per-tool parsers, secret redaction and gain tracking.</p>
         <p class="meta">Node CLI · parsers · 100% critical retained</p>
-        <a class="cta" href="https://rtk-site-henrygoldsmith07-9188s-projects.vercel.app/">Visit RTK site</a>
+        <p class="live" data-live-repo="henrygoldsmith07-wq/rtk"></p>
+        <a class="cta" data-cta="visit-rtk" href="https://rtk-site-henrygoldsmith07-9188s-projects.vercel.app/">Visit RTK site</a>
       </article>
     </div>
   </section>
@@ -218,9 +329,18 @@
   </section>
 
   <section class="shots" aria-label="App screenshots">
-    <img src="./screenshots/home.png" alt="Home dashboard — goals, streak and today's lesson" loading="lazy" width="250" height="542">
-    <img src="./screenshots/arena.png" alt="Roleplay Arena — voice conversation with corrections" loading="lazy" width="250" height="542">
-    <img src="./screenshots/vocab.png" alt="Vocabulary packs with spaced repetition" loading="lazy" width="250" height="542">
+    <picture>
+      <source type="image/webp" srcset="./screenshots/home.webp">
+      <img src="./screenshots/home.png" alt="Home dashboard — goals, streak and today's lesson" loading="lazy" decoding="async" width="250" height="542">
+    </picture>
+    <picture>
+      <source type="image/webp" srcset="./screenshots/arena.webp">
+      <img src="./screenshots/arena.png" alt="Roleplay Arena — voice conversation with corrections" loading="lazy" decoding="async" width="250" height="542">
+    </picture>
+    <picture>
+      <source type="image/webp" srcset="./screenshots/vocab.webp">
+      <img src="./screenshots/vocab.png" alt="Vocabulary packs with spaced repetition" loading="lazy" decoding="async" width="250" height="542">
+    </picture>
   </section>
 
   <section class="grid" style="margin-top:28px">
@@ -260,7 +380,7 @@
       <span class="pill">Open formats (ICS, JSON, CSV)</span>
     </div>
     <p style="font-size:13px;color:var(--ls-ink3);margin-top:8px">Install French or Chrono: browser menu → Install app, or on iOS Share → Add to Home Screen.</p>
-    <a class="cta" href="https://claude-code-alpha-nine.vercel.app/">Open Le Studio French</a>
+    <a class="cta" data-cta="privacy-open-french" href="https://claude-code-alpha-nine.vercel.app/">Open Le Studio French</a>
   </section>
 
   <section class="faq" id="faq">
@@ -285,9 +405,9 @@
 
   <footer>
     Le Studio family · French · Chrono · Forq ·
-    <a href="https://claude-code-alpha-nine.vercel.app/">Open French</a> ·
-    <a href="https://github.com/henrygoldsmith07-wq/chrono-calendar">Chrono</a> ·
-    <a href="https://github.com/henrygoldsmith07-wq/Claude-Code">Source</a>
+    <a data-cta="footer-open-french" href="https://claude-code-alpha-nine.vercel.app/">Open French</a> ·
+    <a data-cta="footer-chrono" href="https://solstice-calendar.vercel.app/">Chrono</a> ·
+    <a data-cta="footer-source" href="https://github.com/henrygoldsmith07-wq/Claude-Code">Source</a>
   </footer>
 </div>
 </body>

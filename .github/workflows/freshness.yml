@@ -1,0 +1,59 @@
+name: Content freshness
+
+# Keeps project content fresh without manual edits:
+# - product status (stars, activity, releases) pulled from the GitHub API
+# - app screenshots re-captured from the live French app every Monday
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # daily 06:00 UTC — product status
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC — also refreshes screenshots
+  workflow_dispatch:
+    inputs:
+      screenshots:
+        description: "Also refresh screenshots? (true/false)"
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: freshness
+  cancel-in-progress: false
+
+jobs:
+  product-status:
+    name: Refresh GitHub product status
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/fetch-github-data.mjs
+      - uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(data): refresh product status from GitHub"
+          file_pattern: data/products.json
+
+  screenshots:
+    name: Re-capture app screenshots
+    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 6 * * 1') ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.screenshots == 'true')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run shots
+      - uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(screenshots): re-capture from live apps"
+          file_pattern: "screenshots/*"

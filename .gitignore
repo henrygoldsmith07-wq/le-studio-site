@@ -12,3 +12,13 @@ coverage/
 *.local
 .DS_Store
 Thumbs.db
+
+# CI/test tooling output
+test-results/
+playwright-report/
+blob-report/
+.lighthouseci/
+
+# Privacy-preserving analytics opt-in (copy data/analytics.example.json).
+# Deliberately ignored so tracking is never enabled by accident.
+data/analytics.json

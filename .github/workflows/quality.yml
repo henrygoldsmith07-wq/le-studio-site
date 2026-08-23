@@ -1,0 +1,90 @@
+name: Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write # baseline-refresh commits from main pushes
+
+jobs:
+  meta:
+    name: SEO / canonical / sitemap validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Metadata consistency
+        run: node scripts/validate-meta.mjs
+      - name: Local link + anchor integrity
+        run: node scripts/check-links.mjs --offline
+
+  external-links:
+    name: Broken-link check (network)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every outbound link
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --max-retries 3 --timeout 20
+            --user-agent 'le-studio-site-link-checker'
+            --ignore-file '.lycheeignore'
+            './index.html'
+          fail: true
+          format: markdown
+          output: /tmp/lychee-report.md
+      - name: Show report on failure
+        if: failure()
+        run: head -100 /tmp/lychee-report.md
+
+  lighthouse:
+    name: Lighthouse CI (perf / a11y / best-practices / SEO)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: treosh/lighthouse-ci-action@v12
+        with:
+          configPath: lighthouserc.json
+          uploadArtifacts: true
+
+  tests:
+    name: Visual regression + accessibility (axe)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Enforce snapshot baselines (pull requests)
+        if: github.event_name == 'pull_request'
+        run: npm test
+      - name: Refresh snapshot baselines (main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npm run test:update
+      - name: Commit refreshed baselines
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(visual): refresh snapshot baselines [skip ci]"
+          file_pattern: "tests/visual.spec.mjs-snapshots/*"
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7
