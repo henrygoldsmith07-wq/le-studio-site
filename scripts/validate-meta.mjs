@@ -93,8 +93,11 @@ if (graph) {
   // every URL/@id anywhere in the graph must be absolute https on an allowed origin
   const origins = [
     SITE,
-    "https://claude-code-alpha-nine.vercel.app",
+    "https://french-practice-ivory.vercel.app",
     "https://solstice-calendar.vercel.app",
+    "https://food-shopping-os.vercel.app",
+    "https://revise-gray.vercel.app",
+    "https://arise-jet-six.vercel.app",
     "https://github.com",
   ];
   (function walk(node) {
@@ -155,14 +158,38 @@ try {
   need(products.products && Object.keys(products.products).length >= 5, "data/products.json has too few entries");
   need(!Number.isNaN(Date.parse(products.generatedAt)), "products.generatedAt invalid");
   for (const [repo, p] of Object.entries(products.products)) {
-    for (const k of ["repo", "url", "stars", "pushedAt"]) need(k in p, `products.json[${repo}] missing ${k}`);
+    for (const k of ["repo", "url", "stars", "pushedAt", "verifiedAt"]) need(k in p, `products.json[${repo}] missing ${k}`);
     need(p.repo === repo, `products.json key/repo mismatch: ${repo}`);
+    const verifiedAgeDays = (Date.now() - Date.parse(p.verifiedAt)) / 86400000;
+    if (!Number.isFinite(verifiedAgeDays) || verifiedAgeDays < 0) {
+      need(false, `products.json[${repo}] verifiedAt is invalid or in the future`);
+    } else if (verifiedAgeDays > 8) {
+      need(false, `products.json[${repo}] has not been verified for ${Math.floor(verifiedAgeDays)} days`);
+    } else if (verifiedAgeDays > 2) {
+      warnings.push(`products.json[${repo}] was last verified ${Math.floor(verifiedAgeDays)} days ago`);
+    }
   }
 } catch (e) {
   need(false, `data/products.json unreadable: ${e.message}`);
 }
 for (const repo of [...html.matchAll(/data-live-repo=["']([^"']+)["']/g)].map((m) => m[1])) {
   if (products) need(repo in products.products, `page references repo with no data entry: ${repo}`);
+}
+function normaliseUrl(value) {
+  return value ? value.replace(/\/+$/, "") : "";
+}
+
+for (const [index, article] of [...html.matchAll(/<article\b[\s\S]*?<\/article>/gi)].entries()) {
+  const block = article[0];
+  const repo = block.match(/data-live-repo=["']([^"']+)["']/i)?.[1];
+  const href = block.match(/<a\b[^>]*class=["'][^"']*cta[^"']*["'][^>]*href=["']([^"']+)["']/i)?.[1]
+    ?? block.match(/<a\b[^>]*href=["']([^"']+)["'][^>]*class=["'][^"']*cta[^"']*["']/i)?.[1];
+  if (!repo || !href || !products) continue;
+  const expected = products.products?.[repo]?.homepage;
+  if (expected) need(
+    normaliseUrl(href) === normaliseUrl(expected),
+    `product card #${index + 1} (${repo}) CTA ${href} does not match registered homepage ${expected}`
+  );
 }
 if (products) {
   const wired = new Set([...html.matchAll(/data-live-repo=["']([^"']+)["']/g)].map((m) => m[1]));

@@ -134,6 +134,11 @@ async function main() {
   if (BASE) {
     const toCheck = new Set(remotes);
     for (const p of locals) {
+      const [target, hash] = p.split("#");
+      if (target || !hash) continue;
+      if (!ids.has(hash)) failures.push(`in-page anchor #${hash} not found on ${BASE}`);
+    }
+    for (const p of locals) {
       const [target] = p.split("#");
       if (!target) continue;
       toCheck.add(new URL(target, BASE).href);
