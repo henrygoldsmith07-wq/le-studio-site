@@ -12,35 +12,12 @@
       "openIssues": 0,
       "pushedAt": "2026-08-22T17:09:00Z",
       "archived": false,
-      "license": null
-    },
-    "henrygoldsmith07-wq/daily-debate": {
-      "repo": "henrygoldsmith07-wq/daily-debate",
-      "url": "https://github.com/henrygoldsmith07-wq/daily-debate",
-      "homepage": "https://daily-debate-brown.vercel.app",
-      "description": "Moved out of Ruflo monorepo",
-      "stars": 0,
-      "forks": 0,
-      "openIssues": 0,
-      "pushedAt": "2026-08-22T12:22:14Z",
-      "archived": false,
-      "license": null
-    },
-    "henrygoldsmith07-wq/emotion-tracker": {
-      "repo": "henrygoldsmith07-wq/emotion-tracker",
-      "url": "https://github.com/henrygoldsmith07-wq/emotion-tracker",
-      "homepage": null,
-      "description": "Moved out of Ruflo monorepo",
-      "stars": 0,
-      "forks": 0,
-      "openIssues": 0,
-      "pushedAt": "2026-08-22T17:15:14Z",
-      "archived": false,
-      "license": null
+      "license": null,
+      "verifiedAt": "2026-08-26T11:45:00Z"
     },
     "henrygoldsmith07-wq/food-shopping-os": {
       "repo": "henrygoldsmith07-wq/food-shopping-os",
-      "url": "https://github.com/henrygoldsmith07-wq/food-shopping-os",
+      "url": "https://food-shopping-os.vercel.app/",
       "homepage": "https://food-shopping-os.vercel.app",
       "description": "Moved out of Ruflo monorepo",
       "stars": 0,
@@ -48,7 +25,8 @@
       "openIssues": 0,
       "pushedAt": "2026-08-21T17:28:01Z",
       "archived": false,
-      "license": null
+      "license": null,
+      "verifiedAt": "2026-08-26T12:36:00Z"
     },
     "henrygoldsmith07-wq/french-practice": {
       "repo": "henrygoldsmith07-wq/french-practice",
@@ -60,7 +38,8 @@
       "openIssues": 0,
       "pushedAt": "2026-08-22T12:39:48Z",
       "archived": false,
-      "license": null
+      "license": null,
+      "verifiedAt": "2026-08-26T11:45:00Z"
     },
     "henrygoldsmith07-wq/revise": {
       "repo": "henrygoldsmith07-wq/revise",
@@ -72,19 +51,8 @@
       "openIssues": 0,
       "pushedAt": "2026-08-22T12:48:26Z",
       "archived": false,
-      "license": null
-    },
-    "henrygoldsmith07-wq/rtk": {
-      "repo": "henrygoldsmith07-wq/rtk",
-      "url": "https://github.com/henrygoldsmith07-wq/rtk",
-      "homepage": "https://revise-3bj4.vercel.app",
-      "description": "Moved out of Ruflo monorepo",
-      "stars": 0,
-      "forks": 0,
-      "openIssues": 0,
-      "pushedAt": "2026-08-22T05:25:35Z",
-      "archived": false,
-      "license": null
+      "license": null,
+      "verifiedAt": "2026-08-26T11:45:00Z"
     },
     "henrygoldsmith07-wq/solstice-calendar": {
       "repo": "henrygoldsmith07-wq/solstice-calendar",
@@ -96,7 +64,8 @@
       "openIssues": 0,
       "pushedAt": "2026-08-22T14:07:25Z",
       "archived": false,
-      "license": null
+      "license": null,
+      "verifiedAt": "2026-08-26T11:45:00Z"
     }
   }
 }

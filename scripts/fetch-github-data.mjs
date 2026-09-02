@@ -17,9 +17,6 @@ const REPOS = [
   "henrygoldsmith07-wq/food-shopping-os",
   "henrygoldsmith07-wq/revise",
   "henrygoldsmith07-wq/arise",
-  "henrygoldsmith07-wq/emotion-tracker",
-  "henrygoldsmith07-wq/daily-debate",
-  "henrygoldsmith07-wq/rtk",
 ];
 
 const TOKEN = process.env.GITHUB_TOKEN ?? "";
@@ -50,6 +47,7 @@ async function gh(pathname, attempt = 1) {
 }
 
 async function main() {
+  const verifiedAt = new Date().toISOString();
   let previous = {};
   try {
     previous = JSON.parse(readFileSync("data/products.json", "utf8")).products ?? {};
@@ -81,6 +79,7 @@ async function main() {
           pushedAt: d.pushed_at,
           archived: Boolean(d.archived),
           license: d.license?.spdx_id && d.license.spdx_id !== "NOASSERTION" ? d.license.spdx_id : null,
+          verifiedAt,
         };
         try {
           const rel = await gh(`/repos/${repo}/releases/latest`);
@@ -95,6 +94,7 @@ async function main() {
         else failures.push(`${repo}: ${e.message}`);
         if (previous[repo]) {
           products[repo] = previous[repo];
+          products[repo].verifiedAt ??= null;
           console.warn(`  kept previous data for ${repo}`);
         }
       }

@@ -22,6 +22,7 @@ directory `.` (repo root). Cache headers for images/assets/data live in
 | `quality.yml` | PRs + pushes to main | Metadata/canonical/sitemap validation, local link integrity, network broken-link check, Lighthouse CI against performance/a11y/best-practices/SEO budgets, Playwright visual regression + axe accessibility scans |
 | `freshness.yml` | Daily 06:00 UTC (+ Mondays for screenshots) | Pulls stars/activity/releases from the GitHub API into `data/products.json`; re-captures app screenshots from the live app |
 | `deploy-preview.yml` | Vercel `deployment_status` events (or manual dispatch with a URL) | Validates a deployed preview: robots/sitemap reachability, full broken-link check against the URL, Lighthouse run |
+| `production.yml` | Every 6 hours (+ manual dispatch) | Checks canonical `/`, robots, sitemap and every guarded outbound destination |
 
 ### Quality budgets (`lighthouserc.json`)
 
@@ -39,9 +40,10 @@ change locally first: `npm run test:update`.
 ### Broken links
 
 External URLs matching a prefix in `.lycheeignore` are skipped with a warning.
-Lines carry comments explaining why (currently: Vercel deployments returning
-404 after the 2026-08-21 migration, private repos). Delete a line once its
-target is reachable again — CI then guards it like every other link.
+The canonical host is the only current exception, and only while its Vercel
+deployment is being restored. Product CTAs must match the `homepage` in
+`data/products.json`; `npm run validate` fails when they drift. Product cards
+are published only when they have a publicly reachable destination.
 
 ## Scripts
 

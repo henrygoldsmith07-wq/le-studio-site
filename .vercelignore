@@ -1,0 +1,11 @@
+.github/
+.lycheeignore
+.lighthouseci/
+README.md
+package-lock.json
+package.json
+playwright.config.mjs
+lighthouserc.json
+scripts/
+test-results/
+tests/
