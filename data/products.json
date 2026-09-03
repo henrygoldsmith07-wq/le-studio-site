@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-02T10:31:10.917Z",
+  "generatedAt": "2026-09-03T10:36:16.324Z",
   "source": "api.github.com",
   "products": {
     "henrygoldsmith07-wq/arise": {
@@ -45,8 +45,8 @@
       "description": "Moved out of Ruflo monorepo",
       "stars": 0,
       "forks": 0,
-      "openIssues": 2,
-      "pushedAt": "2026-09-01T15:34:25Z",
+      "openIssues": 1,
+      "pushedAt": "2026-09-03T06:59:02Z",
       "archived": false,
       "license": null
     },
@@ -58,7 +58,7 @@
       "stars": 0,
       "forks": 0,
       "openIssues": 2,
-      "pushedAt": "2026-08-30T20:40:53Z",
+      "pushedAt": "2026-09-03T06:49:32Z",
       "archived": false,
       "license": null
     },
@@ -69,8 +69,8 @@
       "description": "Moved out of Ruflo monorepo",
       "stars": 0,
       "forks": 0,
-      "openIssues": 0,
-      "pushedAt": "2026-08-22T12:48:26Z",
+      "openIssues": 2,
+      "pushedAt": "2026-09-03T06:29:07Z",
       "archived": false,
       "license": null
     },
