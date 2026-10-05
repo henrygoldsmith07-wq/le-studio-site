@@ -81,8 +81,14 @@
   p.secsub { text-align:center; color:var(--ls-ink2); margin-bottom:22px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
   .card { background:var(--ls-surface); border:1px solid var(--ls-line); border-radius:18px; padding:20px; }
-  .card h3 { font-size:15px; margin:8px 0 4px; display:flex; align-items:center; gap:8px; }
+  .card h3 { font-size:15px; margin:8px 0 4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .card p { font-size:13px; color:var(--ls-ink2); }
+  .kick { text-align:center; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ls-ink3); margin:26px 0 12px; }
+  .num { font-size:10px; font-weight:700; letter-spacing:.06em; color:var(--ls-ink3); border:1px solid var(--ls-line); border-radius:999px; padding:2px 8px; font-variant-numeric:tabular-nums; }
+  .card ul { margin:6px 0 0; padding-left:18px; }
+  .card li { font-size:13px; color:var(--ls-ink2); margin:2px 0; }
+  .report { font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace; font-size:11px; line-height:1.75; color:var(--ls-ink2); background:var(--ls-bg); border:1px solid var(--ls-line); border-radius:12px; padding:12px 14px; overflow-x:auto; margin:10px 0 2px; }
+  .road-note { font-size:12px; color:var(--ls-ink3); text-align:center; margin:20px auto 0; max-width:640px; }
   .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; padding:28px 0; }
   .stat { background:var(--ls-surface); border:1px solid var(--ls-line); border-radius:16px; padding:18px 8px; text-align:center; }
   .stat b { display:block; font-size:26px; letter-spacing:-.02em; }
@@ -221,6 +227,7 @@
       <a href="#french">French</a>
       <a href="#chrono">Chrono</a>
       <a href="#forq">Forq</a>
+      <a href="#roadmap">Roadmap</a>
       <a href="#faq">FAQ</a>
       <a class="cta" data-cta="nav-open-french" href="https://claude-code-alpha-nine.vercel.app/">Open French app</a>
     </nav>
@@ -368,6 +375,104 @@
       <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Culture included</h3>
       <p>Etiquette, food, festivals, history and regional French — because sounding right is more than grammar.</p>
     </div>
+  </section>
+
+  <section id="roadmap" aria-label="French roadmap">
+    <h2 class="sec">What’s next for Le Studio French</h2>
+    <p class="secsub">An honest, publicly tracked gap list — written against the best-known competitors: Speak for tutor-style and custom lessons, Busuu for community corrections, KwizIQ for CEFR readers, Duolingo and Babbel for pronunciation-first practice. Planned, not scheduled.</p>
+
+    <p class="kick">Primary gaps</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="num">01</span>Large native-content library</h3>
+        <p>Curated native French audio and video across accents, speeds, ages and situations, with transcripts and comprehension checks. This is openly the biggest weakness — the French repo currently ships no verified native recordings — because moving from AI practice to real French is the whole point.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">02</span>Open-ended AI tutor</h3>
+        <p>A persistent tutor that explains grammar, answers questions, clarifies vocabulary and adapts the conversation dynamically — beyond today’s structured roleplay turns, with the same freedom Speak offers inside Le Studio’s evidence engine.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">03</span>Deep pronunciation coaching</h3>
+        <p>Phoneme-by-phoneme analysis, minimal pairs, stress, rhythm, intonation, liaison and targeted drills. Scoring and phoneme tracking already exist — the next step is a genuinely powerful pronunciation lab.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">04</span>Custom lessons</h3>
+        <p>“Teach me French for my trip to Paris.” “Help me with GCSE speaking.” “I keep getting these verbs wrong.” Type it, and get a multi-step lesson generated from it — like Speak’s Made For You, error-based and user-created lessons, but wired into your own mistake history.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">05</span>Real-world immersion mode</h3>
+        <p>Restaurant, airport, school, travel, job interview, phone call, friendship, debating, emergencies — with unpredictable responses, not scripted paths. A much larger real-life simulation library on top of today’s scenarios.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">06</span>Human &amp; community corrections</h3>
+        <p>Submit writing or speech and optionally receive corrections from proficient and native speakers alongside the AI feedback — the Busuu model, privacy-respecting by default.</p>
+      </div>
+    </div>
+
+    <p class="kick">Important secondary gaps</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="num">07</span>Extensive reading system</h3>
+        <p>A large graded-reader library with CEFR tagging, vocabulary highlighting, audio and comprehension — with weak skills pulled automatically out of what you read and into practice. KwizIQ is pushing strongly into this space.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">08</span>Video-based French</h3>
+        <p>Native videos with captions, transcript controls, comprehension questions, shadowing and vocabulary extraction — the bridge between artificial exercises and authentic French.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">09</span>Personalised learning goals</h3>
+        <p>Something more specific than a generic level, and the planner weights activities to match:</p>
+        <p><strong>GCSE 9 · A1 → A2 → B1 · speak confidently · move to France · understand French media</strong></p>
+      </div>
+      <div class="card">
+        <h3><span class="num">10</span>AI grammar explainer</h3>
+        <p>A dedicated <em>“why was my answer wrong?”</em> button that explains the exact grammatical distinction using your previous mistakes — and then automatically creates a mini repair lesson.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">11</span>Better conversation controls</h3>
+        <p>Hands-free and can’t-speak modes are increasingly expected — Speak already offers both. The plan:</p>
+        <ul>
+          <li>difficulty control &amp; speaking speed</li>
+          <li>interruption tolerance &amp; typing fallback</li>
+          <li>native filler words &amp; regional accents</li>
+          <li>background noise &amp; hands-free mode</li>
+          <li>“make it harder” · “don’t correct me until the end”</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="num">12</span>Personal vocabulary &amp; phrasebook</h3>
+        <p>The notebook becomes a full system, connected directly into the evidence engine:</p>
+        <p><strong>save → encounter naturally → recall → use in speech → transfer → spaced retest</strong></p>
+      </div>
+      <div class="card">
+        <h3><span class="num">13</span>Adaptive difficulty</h3>
+        <p>Not just <em>what</em> to practise, but <em>how difficult this exact item should be for you right now</em>:</p>
+        <p><strong>supported → normal → fast → unfamiliar context → noisy → spontaneous</strong></p>
+      </div>
+      <div class="card">
+        <h3><span class="num">14</span>Listening difficulty laboratory</h3>
+        <p>Listening as a first-class progression — the architecture already points here, the missing part is depth and volume of content:</p>
+        <p><strong>slow learner French → normal French → different accents → reduced speech → background noise → unfamiliar speakers → spontaneous native conversation</strong></p>
+      </div>
+      <div class="card">
+        <h3><span class="num">15</span>Formal progress report</h3>
+        <p>Turn the evidence engine into something the learner can actually use. The underlying model is already much stronger than an XP counter — this could become the biggest differentiator of all:</p>
+        <pre class="report" tabindex="0" aria-label="Example progress report">Grammar          B1
+Listening        A2+
+Speaking         B1
+Writing          A2
+Pronunciation    B1
+Vocabulary       B1
+
+Strongest           past-tense narration
+Weakest             object pronouns
+Recently improved   pronunciation
+Needs confirmation  subjunctive
+Next milestone      B1 speaking</pre>
+      </div>
+    </div>
+
+    <p class="road-note">Planned, not scheduled — this list is re-ranked against what real use shows, and it gets built in the open: <a href="https://github.com/henrygoldsmith07-wq/french-practice" data-cta="roadmap-french-repo">french-practice repo →</a></p>
   </section>
 
   <section class="privacy">
