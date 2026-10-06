@@ -88,6 +88,11 @@
   .card ul { margin:6px 0 0; padding-left:18px; }
   .card li { font-size:13px; color:var(--ls-ink2); margin:2px 0; }
   .report { font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace; font-size:11px; line-height:1.75; color:var(--ls-ink2); background:var(--ls-bg); border:1px solid var(--ls-line); border-radius:12px; padding:12px 14px; overflow-x:auto; margin:10px 0 2px; }
+  .demo { background:var(--ls-bg); border:1px solid var(--ls-line); border-radius:12px; padding:12px 14px; margin:10px 0 2px; }
+  .demo p { font-size:12.5px; margin:5px 0; }
+  .demo p:first-child { margin-top:0; }
+  .demo p:last-child { margin-bottom:0; }
+  .demo strong { color:var(--ls-ink); }
   .road-note { font-size:12px; color:var(--ls-ink3); text-align:center; margin:20px auto 0; max-width:640px; }
   .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; padding:28px 0; }
   .stat { background:var(--ls-surface); border:1px solid var(--ls-line); border-radius:16px; padding:18px 8px; text-align:center; }
@@ -469,6 +474,105 @@ Weakest             object pronouns
 Recently improved   pronunciation
 Needs confirmation  subjunctive
 Next milestone      B1 speaking</pre>
+      </div>
+    </div>
+
+    <p class="kick">P0 · Fix trust and validity</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="num">16</span>Honest assessment scores</h3>
+        <p>Remove or clearly label proxy metrics. A level shown to a learner must mean what it says — no score that is really an activity counter wearing a CEFR badge.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">17</span>Raw, interpreted, edited evidence</h3>
+        <p>Keep three auditable layers for every piece of evidence — the raw recording or writing, what the machine interpreted, and anything derived for display. Especially for exam speaking.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">18</span>Teacher-labelled evaluation dataset</h3>
+        <p>Human-marked ground truth for recordings, writing and exam responses across CEFR bands. This matters more than twenty new features — without it, no AI evaluator score is verifiable.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">19</span>Benchmarked AI evaluators</h3>
+        <p>Every evaluator is scored against the labelled dataset before learners ever see its output:</p>
+        <ul>
+          <li>correction precision &amp; correction recall</li>
+          <li>CEFR accuracy</li>
+          <li>false-correction rate</li>
+          <li>speech evaluation</li>
+          <li>exam marking</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="num">20</span>Server-side AI infrastructure</h3>
+        <p>No direct provider-key path in the consumer deployment. Today advanced features rely on a user-supplied key in the browser; the target is a server relay that holds credentials, enforces policy and limits — and the browser never touches a provider key.</p>
+      </div>
+    </div>
+
+    <p class="kick">P1 · Create the moat</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="num">21</span>Personal learning model</h3>
+        <p>One canonical, continuously updated model per learner — the thing every other feature draws from. It answers four questions:</p>
+        <ul>
+          <li>What does this learner know?</li>
+          <li>What do they repeatedly fail?</li>
+          <li>What can they do independently?</li>
+          <li>What should they practise next?</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="num">22</span>Learning receipts</h3>
+        <p>Proof of actual improvement, not activity. Each receipt names what was measured, what moved and the evidence behind the claim — “passed a delayed B1 speaking test on past-tense narration” beats “completed 14 lessons.”</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">23</span>Teacher mode</h3>
+        <p>A view schools and tutors can trust, mapped first to the home-market boards — WJEC, AQA and Edexcel: what the model claims per skill, and the evidence that supports it.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">24</span>Native-speaker listening corpus</h3>
+        <p>Real recordings of real speakers — accents, ages, speeds — each with rigorous source, licence and provenance metadata. Unblocks gap 01 at a professional standard.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">25</span>Specialised pronunciation technology</h3>
+        <p>The long-term stack is closer to ASR + phonetics + forced alignment than general transcription alone: phoneme-level placement, liaison and rhythm, scored against target speech.</p>
+      </div>
+    </div>
+
+    <p class="kick">P1 · Make the adaptive engine visible</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="num">26</span>“Why this?” on Today</h3>
+        <p>Every session explains its own selection. Tap “Why this?” and see the engine’s reasoning, not a generic feed. One example:</p>
+        <div class="demo" aria-label="Example of a Why this? explanation">
+          <p>You repeatedly confuse <em>imparfait</em> and <em>passé composé</em> when speaking.</p>
+          <p>You’ve fixed it in drills twice, but haven’t passed a delayed speaking test yet.</p>
+          <p><strong>That’s why today’s session contains a fresh conversation about your last holiday.</strong></p>
+        </div>
+        <p>Multiplying that UX by thousands of decisions per learner is the moat in practice.</p>
+      </div>
+    </div>
+
+    <p class="kick">P2 · Commercial path</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="num">27</span>Commercial engine</h3>
+        <p>Premium value is not “more exercises.” It is a significantly better personal teacher:</p>
+        <pre class="report" tabindex="0" aria-label="Commercial path">Free
+↓ First measurable improvement
+↓ Trial
+↓ Personal learning model
+↓ Subscription</pre>
+      </div>
+      <div class="card">
+        <h3><span class="num">28</span>School business</h3>
+        <p>The long path from one student to a genuinely large education company:</p>
+        <pre class="report" tabindex="0" aria-label="School path">Student
+↓ Le Studio
+↓ Learner model
+↓ Teacher dashboard
+↓ Class analytics
+↓ Intervention recommendations
+↓ Exam outcomes</pre>
       </div>
     </div>
 
