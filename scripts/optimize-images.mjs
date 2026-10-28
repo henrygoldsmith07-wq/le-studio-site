@@ -4,7 +4,11 @@
  * Requires sharp (devDependency). Skips files whose .webp is already newer.
  *
  *   node scripts/optimize-images.mjs [paths...]
- *   default targets: icon-192.png icon-512.png screenshots/*.png
+ *   default targets: screenshots/*.png
+ *
+ * Icons are deliberately excluded: only icon-192.png / icon-512.png are
+ * referenced (apple-touch-icon, og:image), and those formats require PNG —
+ * no WebP icon variants are generated or shipped.
  */
 import sharp from "sharp";
 import { readdirSync, existsSync, statSync, renameSync } from "node:fs";
@@ -14,8 +18,6 @@ function* targets() {
   const args = process.argv.slice(2);
   if (args.length) yield* args;
   else {
-    yield "icon-192.png";
-    yield "icon-512.png";
     try {
       for (const f of readdirSync("screenshots")) {
         if (/\.png$/i.test(f)) yield path.join("screenshots", f);
