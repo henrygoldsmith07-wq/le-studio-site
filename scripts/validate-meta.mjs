@@ -8,6 +8,7 @@
  *   SITE_URL=https://example.com node scripts/validate-meta.mjs
  */
 import { readFileSync, existsSync } from "node:fs";
+import path from "node:path";
 
 const SITE = (
   process.env.SITE_URL ||
@@ -125,22 +126,37 @@ need(smLine === `${SITE}/sitemap.xml`, 'robots.txt Sitemap line must point at SI
 need(/^\s*User-agent:\s*\*\s*$/im.test(robots) && /^\s*Allow:\s*\/\s*$/im.test(robots), "robots.txt must allow all user agents");
 
 // ---- Local assets referenced by the page must exist ----
+// Only genuine relative/absolute filesystem paths may reach the disk checks:
+// protocol-relative ("//host/x") URLs are remote references, not local assets,
+// and must not be resolved against the repository.
 const refs = new Set();
 for (const m of html.matchAll(/(?:src|href|srcset)=["']([^"']+)["']/gi)) {
   for (const part of m[1].split(",")) {
     let u = part.trim().split(/\s+/)[0];
     if (!u || u.startsWith("#")) continue;
-    if (/^(https?:|mailto:|tel:|data:)/i.test(u)) continue;
+    if (/^(https?:|mailto:|tel:|data:|javascript:)/i.test(u)) continue;
+    if (u.startsWith("//")) continue; // protocol-relative URL: remote, not local
     u = u.replace(/\?[^?]*$/, "").split("#")[0];
     if (u) refs.add(u.replace(/^\//, ""));
+  }
 }
-}
-for (const r of ["assets/app.js", ...refs]) {
-  need(existsSync(r), `referenced asset missing on disk: ${r}`);
-}
-for (const src of [...html.matchAll(/<source[^>]+srcset=["']([^"']+)["']/gi)].map((m) => m[1])) {
-  const f = src.split(/\s+/)[0].replace(/^\//, "");
-  need(existsSync(f), `<picture> source missing on disk: ${f}`);
+const ROOT = path.resolve(".");
+const schemeRe = /^[a-z][a-z0-9+.-]*:/i;
+const checkLocal = (raw, label) => {
+  if (schemeRe.test(raw)) return; // absolute URL — not a repo asset
+  const abs = path.normalize(path.join(ROOT, raw));
+  if (!abs.startsWith(ROOT + path.sep)) return; // escapes the deploy root: not a local asset
+  need(existsSync(abs), `${label}: ${raw}`);
+};
+if (/<base\s/i.test(html)) {
+  // With <base href>, document-relative refs resolve against the base URL
+  // rather than the deploy root, so the disk checks below would be wrong.
+  warnings.push("<base> element found — local-asset existence checks skipped");
+} else {
+  for (const r of ["assets/app.js", ...refs]) checkLocal(r, "referenced asset missing on disk");
+  for (const src of [...html.matchAll(/<source[^>]+srcset=["']([^"']+)["']/gi)].map((m) => m[1])) {
+    checkLocal(src.split(/\s+/)[0], "<picture> source missing on disk");
+  }
 }
 
 // ---- Accessibility baseline: every img needs an alt attribute ----
