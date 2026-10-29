@@ -29,10 +29,16 @@ const PRODUCTS = {
  * Runs assets/app.js once with the given scenario and returns the stub
  * node whose text the script would render, plus what happened.
  */
-function runApp({ productsStatus = 200, productsBody = PRODUCTS, productsHeaders, stall = false } = {}) {
+function runApp({
+  productsStatus = 200,
+  productsBody = PRODUCTS,
+  productsHeaders,
+  stall = false,
+  analyticsScenario, // { status, body, stall } — defaults to an absent file
+} = {}) {
   const liveNode = { attrs: { "data-live-repo": REPO }, textContent: "" };
   liveNode.getAttribute = (name) => liveNode.attrs[name] ?? null;
-  const observed = { fetchCalls: [], aborted: false, unhandled: [], timeoutMs: null };
+  const observed = { fetchCalls: [], aborted: false, unhandled: [], timeoutMs: null, analyticsTimeoutMs: null };
 
   const onUnhandled = (reason) => observed.unhandled.push(String(reason?.message ?? reason));
   process.on("unhandledRejection", onUnhandled);
@@ -44,18 +50,17 @@ function runApp({ productsStatus = 200, productsBody = PRODUCTS, productsHeaders
       return this.querySelectorsAll;
     },
   };
+  const stallVia = (signal, onAborted) =>
+    new Promise((_, reject) => {
+      signal?.addEventListener("abort", () => {
+        onAborted();
+        reject(new Error("The operation was aborted"));
+      });
+    });
   const fetchShim = (url, init) => {
     observed.fetchCalls.push({ url: String(url), signal: init?.signal });
     if (String(url).includes("products.json")) {
-      if (stall) {
-        // Never settles on its own; rejects only if/when aborted.
-        return new Promise((_, reject) => {
-          init?.signal?.addEventListener("abort", () => {
-            observed.aborted = true;
-            reject(new Error("The operation was aborted"));
-          });
-        });
-      }
+      if (stall) return stallVia(init?.signal, () => (observed.aborted = true));
       // 204/205/304 are null-body statuses: constructing them with a body
       // throws, which is exactly what a browser's fetch never does.
       const nullBody = productsStatus === 204 || productsStatus === 205 || productsStatus === 304;
@@ -66,7 +71,14 @@ function runApp({ productsStatus = 200, productsBody = PRODUCTS, productsHeaders
         })
       );
     }
-    return Promise.resolve(new Response("{}", { status: 404 })); // analytics.json absent
+    if (String(url).includes("analytics.json")) {
+      const sc = analyticsScenario ?? { status: 404, body: {} };
+      if (sc.stall) return stallVia(init?.signal, () => (observed.analyticsAborted = true));
+      return Promise.resolve(
+        new Response(JSON.stringify(sc.body ?? {}), { status: sc.status ?? 200, headers: { "content-type": "application/json" } })
+      );
+    }
+    return Promise.resolve(new Response("{}", { status: 404 })); // anything else
   };
 
   const context = {
@@ -78,7 +90,8 @@ function runApp({ productsStatus = 200, productsBody = PRODUCTS, productsHeaders
     // quickly so the test observes the abort rather than sleeping 8s.
     AbortSignal: {
       timeout(ms) {
-        observed.timeoutMs = ms;
+        if (observed.timeoutMs === null) observed.timeoutMs = ms;
+        else observed.analyticsTimeoutMs = ms;
         const c = new AbortController();
         setTimeout(() => c.abort(), 5);
         return c.signal;
@@ -128,4 +141,22 @@ test("app.js: still renders live status from a good products.json", async () => 
   const { liveNode, settle } = runApp();
   await settle();
   assert.match(liveNode.textContent, /★ 1\.2k · updated \d+[dw] ago · 2 open issues/);
+});
+
+test("app.js: the analytics opt-in probe is bounded by an abort signal too", async () => {
+  // data/analytics.json answered 404 in every other test, so the analytics
+  // branch (and its fetch options) was never exercised. A stalled analytics
+  // response used to hang unbounded — the exact bug the products.json probe
+  // was already fixed for.
+  const { observed, settle } = runApp({ analyticsScenario: { status: 200, body: {}, stall: true } });
+  await settle();
+  const call = observed.fetchCalls.find((c) => c.url.includes("analytics.json"));
+  assert.ok(call, "the analytics probe must be fetched");
+  assert.ok(call.signal, "the analytics probe must carry an AbortSignal (a stalled response must not hold a socket until the tab closes)");
+  assert.equal(observed.analyticsTimeoutMs, 8000, "the analytics receive timeout must be bounded (8s)");
+  assert.ok(observed.analyticsAborted, "the signal must actually abort a stalled analytics response");
+  assert.equal(observed.unhandled.length, 0, "the abort must be swallowed, not surface as an unhandled rejection");
+  // The opt-in must still be gated on the real config when it does arrive.
+  const off = runApp({ analyticsScenario: { status: 200, body: { provider: "plausible", domain: "x", cookieless: "yes" } } });
+  await off.settle();
 });

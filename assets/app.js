@@ -44,6 +44,8 @@
   // Bounded by its own timeout: a response that never arrives (stalled
   // connection, hung proxy) must not leave the enhancement hanging until
   // the tab closes. Abort rejections are swallowed by the existing catch.
+  // Both probes get this — the analytics one used to fetch unbounded, so a
+  // stalled data/analytics.json held its socket for the page's lifetime.
   fetch("./data/products.json", { cache: "no-cache", signal: AbortSignal.timeout(8000) })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
@@ -60,7 +62,10 @@
     .catch(function () {});
 
   // ---- Analytics opt-in: requires an explicit data/analytics.json ----
-  fetch("./data/analytics.json", { cache: "no-cache" })
+  // Same bounded-probe contract as products.json above: a response that
+  // never arrives must not hold a socket and a pending promise until the
+  // tab closes. Abort rejections are swallowed by the existing catch.
+  fetch("./data/analytics.json", { cache: "no-cache", signal: AbortSignal.timeout(8000) })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (cfg) {
       if (!cfg || cfg.provider !== "plausible" || !cfg.domain || cfg.cookieless !== true) return;
