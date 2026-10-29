@@ -35,9 +35,14 @@ function runApp({
   productsHeaders,
   stall = false,
   analyticsScenario, // { status, body, stall } — defaults to an absent file
+  liveRepos = [REPO],
 } = {}) {
-  const liveNode = { attrs: { "data-live-repo": REPO }, textContent: "" };
-  liveNode.getAttribute = (name) => liveNode.attrs[name] ?? null;
+  const liveNodes = liveRepos.map((repo) => {
+    const node = { attrs: { "data-live-repo": repo }, textContent: "" };
+    node.getAttribute = (name) => node.attrs[name] ?? null;
+    return node;
+  });
+  const liveNode = liveNodes[0];
   const observed = { fetchCalls: [], aborted: false, unhandled: [], timeoutMs: null, analyticsTimeoutMs: null };
 
   const onUnhandled = (reason) => observed.unhandled.push(String(reason?.message ?? reason));
@@ -45,7 +50,7 @@ function runApp({
 
   const document = {
     addEventListener() {},
-    querySelectorsAll: [liveNode],
+    querySelectorsAll: liveNodes,
     querySelectorAll() {
       return this.querySelectorsAll;
     },
@@ -107,6 +112,7 @@ function runApp({
 
   return {
     liveNode,
+    liveNodes,
     observed,
     settle: async () => {
       // Let the fetch chain and any abort race finish.
@@ -141,6 +147,19 @@ test("app.js: still renders live status from a good products.json", async () => 
   const { liveNode, settle } = runApp();
   await settle();
   assert.match(liveNode.textContent, /★ 1\.2k · updated \d+[dw] ago · 2 open issues/);
+});
+
+test("app.js: ignores a malformed archived flag instead of hiding live status", async () => {
+  const { liveNode, settle } = runApp({
+    productsBody: {
+      products: {
+        [REPO]: { stars: 7, openIssues: 0, pushedAt: "2026-10-20T00:00:00Z", archived: "false" },
+      },
+    },
+  });
+  await settle();
+  assert.match(liveNode.textContent, /★ 7 · updated \d+[dw] ago/);
+  assert.notEqual(liveNode.textContent, "archived", "only a boolean true may mark a repository archived");
 });
 
 test("app.js: the analytics opt-in probe is bounded by an abort signal too", async () => {

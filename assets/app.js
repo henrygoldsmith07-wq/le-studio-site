@@ -34,7 +34,8 @@
     return "updated " + Math.round(days / 30.44) + "mo ago";
   }
   function liveLine(p) {
-    if (p.archived) return "archived";
+    if (!p || typeof p !== "object") return "";
+    if (p.archived === true) return "archived";
     var bits = [];
     if (typeof p.stars === "number" && p.stars > 0) bits.push("\u2605 " + compact(p.stars));
     if (p.pushedAt) bits.push(ago(p.pushedAt));
