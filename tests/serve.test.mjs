@@ -8,11 +8,27 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import net from "node:net";
 import { fileURLToPath } from "node:url";
 
 const SERVER = fileURLToPath(new URL("../scripts/serve.mjs", import.meta.url));
+
+test("serve: a non-numeric or out-of-range port is a clean usage error, not a stack trace", () => {
+  // Number("abc") is NaN and Number("70000") is out of range: both used to
+  // reach server.listen() and die with Node's raw
+  // "RangeError [ERR_SOCKET_BAD_PORT]" stack trace.
+  for (const bad of ["abc", "70000", "-1", ""]) {
+    const r = spawnSync(process.execPath, [SERVER, bad], {
+      encoding: "utf8",
+      timeout: 10000,
+    });
+    assert.equal(r.status, 1, `"${bad}" must exit 1 (got ${r.status})\nstderr:\n${r.stderr}`);
+    assert.match(r.stderr, /serve: invalid port/, `"${bad}" must print the usage error`);
+    assert.doesNotMatch(r.stderr, /RangeError|ERR_SOCKET_BAD_PORT/, `"${bad}" must not leak a raw stack trace`);
+    assert.doesNotMatch(r.stderr, /at file:/, `"${bad}" must not leak internal frames`);
+  }
+});
 
 async function startServer() {
   const child = spawn(process.execPath, [SERVER, "0"], { stdio: ["ignore", "pipe", "inherit"] });

@@ -8,7 +8,17 @@ import { readFile } from "node:fs/promises";
 import { extname, isAbsolute, join, normalize, relative, sep } from "node:path";
 
 const ROOT = process.cwd();
-const PORT = Number(process.argv[2] ?? process.env.PORT ?? 4173);
+const RAW_PORT = process.argv[2] ?? process.env.PORT ?? 4173;
+const PORT = Number(RAW_PORT);
+
+// A non-numeric or out-of-range port used to surface as Node's raw
+// "RangeError [ERR_SOCKET_BAD_PORT]" stack trace from server.listen();
+// report it as a one-line usage error instead so humans and CI logs see
+// what was wrong with the invocation.
+if (String(RAW_PORT).trim() === "" || !Number.isInteger(PORT) || PORT < 0 || PORT > 65535) {
+  console.error(`serve: invalid port "${RAW_PORT}" — pass 0-65535: node scripts/serve.mjs [port]`);
+  process.exit(1);
+}
 
 // Serve only files under ROOT. Two independent layers:
 //
