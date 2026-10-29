@@ -230,6 +230,13 @@ try {
   for (const [repo, p] of Object.entries(products.products)) {
     for (const k of ["repo", "url", "stars", "pushedAt"]) need(k in p, `products.json[${repo}] missing ${k}`);
     need(p.repo === repo, `products.json key/repo mismatch: ${repo}`);
+    need(typeof p.repo === "string" && p.repo.length > 0, `products.json[${repo}].repo must be a non-empty string`);
+    need(typeof p.url === "string" && /^https:\/\//.test(p.url), `products.json[${repo}].url must be an absolute https URL`);
+    for (const k of ["stars", "forks", "openIssues"]) {
+      need(Number.isInteger(p[k]) && p[k] >= 0, `products.json[${repo}].${k} must be a non-negative integer`);
+    }
+    need(typeof p.pushedAt === "string" && !Number.isNaN(Date.parse(p.pushedAt)), `products.json[${repo}].pushedAt must be a valid date`);
+    need(typeof p.archived === "boolean", `products.json[${repo}].archived must be boolean`);
   }
 } catch (e) {
   need(false, `data/products.json unreadable: ${e.message}`);

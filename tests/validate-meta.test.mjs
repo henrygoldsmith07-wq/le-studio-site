@@ -13,7 +13,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,7 +41,7 @@ const sitemapWith = (lastmod) =>
     lastmod === undefined ? "" : `\n    <lastmod>${lastmod}</lastmod>`
   }\n  </url>\n</urlset>\n`;
 
-function runWithSitemap(sitemapText) {
+function runWithSitemap(sitemapText, mutateProducts) {
   const dir = mkdtempSync(join(tmpdir(), "validate-meta-test-"));
   try {
     for (const f of COPIED) {
@@ -53,6 +53,12 @@ function runWithSitemap(sitemapText) {
       const dest = join(dir, f);
       mkdirSync(join(dest, ".."), { recursive: true });
       writeFileSync(dest, "");
+    }
+    if (mutateProducts) {
+      const productsPath = join(dir, "data/products.json");
+      const products = JSON.parse(readFileSync(productsPath, "utf8"));
+      mutateProducts(products);
+      writeFileSync(productsPath, JSON.stringify(products));
     }
     writeFileSync(join(dir, "sitemap.xml"), sitemapText);
     const r = spawnSync(process.execPath, [VALIDATOR], { cwd: dir, encoding: "utf8", timeout: 30000 });
@@ -95,4 +101,13 @@ test("validate-meta: a sitemap without lastmod still passes", () => {
   const r = runWithSitemap(sitemapWith(undefined));
   assert.equal(r.status, 0, `expected OK, got:\n${r.stdout}\n${r.stderr}`);
   assert.match(r.stdout, /validate-meta: OK/);
+});
+
+test("validate-meta: malformed product field types fail the live-status contract", () => {
+  const r = runWithSitemap(sitemapWith("2026-10-29"), (products) => {
+    const first = Object.values(products.products)[0];
+    first.stars = "0";
+  });
+  assert.equal(r.status, 1, `expected failure, got:\n${r.stdout}\n${r.stderr}`);
+  assert.match(r.stderr, /stars must be a non-negative integer/);
 });
