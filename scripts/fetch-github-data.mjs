@@ -50,10 +50,11 @@ async function gh(pathname, attempt = 1) {
 }
 
 async function main() {
-  let previous = {};
+  let previousFile = null;
   try {
-    previous = JSON.parse(readFileSync("data/products.json", "utf8")).products ?? {};
+    previousFile = JSON.parse(readFileSync("data/products.json", "utf8"));
   } catch {}
+  const previous = previousFile?.products ?? {};
 
   const products = {};
   const failures = [];
@@ -102,12 +103,27 @@ async function main() {
   );
 
   const ordered = Object.fromEntries(Object.entries(products).sort(([a], [b]) => a.localeCompare(b)));
-  mkdirSync("data", { recursive: true });
-  writeFileSync(
-    "data/products.json",
-    JSON.stringify({ generatedAt: new Date().toISOString(), source: "api.github.com", products: ordered }, null, 2) + "\n"
-  );
-  console.log(`fetch-github-data: wrote ${Object.keys(ordered).length} entr(ies) -> data/products.json`);
+
+  // Rewrite data/products.json only when the product payload actually
+  // changed. generatedAt alone is not a change: rewriting it on every run
+  // makes the freshness workflow commit a timestamp-only diff on quiet days
+  // (see history: identical except generatedAt), each triggering Vercel
+  // builds and review noise for zero content.
+  const payload = JSON.stringify(ordered, null, 2) + "\n";
+  const unchanged =
+    previousFile !== null &&
+    previousFile.source === "api.github.com" &&
+    JSON.stringify(previous, null, 2) + "\n" === payload;
+  if (unchanged) {
+    console.log(`fetch-github-data: no changes since ${previousFile.generatedAt} — data/products.json left untouched`);
+  } else {
+    mkdirSync("data", { recursive: true });
+    writeFileSync(
+      "data/products.json",
+      JSON.stringify({ generatedAt: new Date().toISOString(), source: "api.github.com", products: ordered }, null, 2) + "\n"
+    );
+    console.log(`fetch-github-data: wrote ${Object.keys(ordered).length} entr(ies) -> data/products.json`);
+  }
 
   if (unlisted.length) {
     console.log(`  not visible to this token (private or removed): ${unlisted.join(", ")}`);

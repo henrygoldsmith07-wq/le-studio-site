@@ -58,6 +58,7 @@ npm run images            # regenerate WebP variants for screenshots (sharp)
 npm run shots             # re-capture app screenshots via Playwright
 npm test                  # visual regression + axe accessibility
 npm run serve             # static server on :4173
+node --test               # offline unit tests for scripts (node:test)
 ```
 
 ## Live product status & CTA tracking
