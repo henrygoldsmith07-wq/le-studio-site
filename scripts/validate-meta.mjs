@@ -8,6 +8,7 @@
  *   SITE_URL=https://example.com node scripts/validate-meta.mjs
  */
 import { readFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 
 const SITE = (
@@ -119,6 +120,24 @@ let sitemap = "";
 try { sitemap = readFileSync("sitemap.xml", "utf8"); } catch { need(false, "sitemap.xml missing"); }
 const loc = sitemap.match(/<loc>([^<]+)<\/loc>/)?.[1];
 if (loc) need(loc === canonical, `sitemap <loc> "${loc}" !== canonical`);
+// lastmod must track the last real content change (index.html or app.js),
+// otherwise search engines keep the previous content cached. The date of
+// each file's last commit is what a real deployment would serve from.
+const contentDates = ["index.html", "assets/app.js"].map((f) => {
+  try {
+    return execFileSync("git", ["log", "-1", "--format=%ad", "--date=short", "--", f], { encoding: "utf8" }).trim();
+  } catch {
+    return null; // not a git checkout (e.g. tarball export) — skip the check
+  }
+}).filter(Boolean);
+const lastmod = sitemap.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1] ?? null;
+if (lastmod && contentDates.length) {
+  const newest = contentDates.sort().at(-1);
+  need(
+    lastmod >= newest,
+    `sitemap lastmod ${lastmod} is older than the newest content change (${newest}) — refresh it`
+  );
+}
 let robots = "";
 try { robots = readFileSync("robots.txt", "utf8"); } catch { need(false, "robots.txt missing"); }
 const smLine = robots.match(/^Sitemap:\s*(\S+)/mi)?.[1];
