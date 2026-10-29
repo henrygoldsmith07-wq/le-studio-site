@@ -118,7 +118,11 @@ if (graph) {
 // ---- Sitemap + robots.txt ----
 let sitemap = "";
 try { sitemap = readFileSync("sitemap.xml", "utf8"); } catch { need(false, "sitemap.xml missing"); }
-const loc = sitemap.match(/<loc>([^<]+)<\/loc>/)?.[1];
+const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+// A sitemap that parses but advertises zero URLs (truncated regeneration,
+// an emptied <urlset>) is exactly what search engines would index: nothing.
+need(locs.length >= 1, "sitemap.xml contains no <loc> — a zero-URL sitemap de-indexes the site");
+const loc = locs[0];
 if (loc) need(loc === canonical, `sitemap <loc> "${loc}" !== canonical`);
 // lastmod must track the last real content change (index.html or app.js),
 // otherwise search engines keep the previous content cached. The date of
@@ -130,13 +134,24 @@ const contentDates = ["index.html", "assets/app.js"].map((f) => {
     return null; // not a git checkout (e.g. tarball export) — skip the check
   }
 }).filter(Boolean);
-const lastmod = sitemap.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1] ?? null;
-if (lastmod && contentDates.length) {
-  const newest = contentDates.sort().at(-1);
-  need(
-    lastmod >= newest,
-    `sitemap lastmod ${lastmod} is older than the newest content change (${newest}) — refresh it`
-  );
+const lastmod = sitemap.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]?.trim() ?? null;
+if (lastmod && !/^\d{4}-\d{2}-\d{2}$/.test(lastmod)) {
+  need(false, `sitemap lastmod "${lastmod}" is not a YYYY-MM-DD date (W3C Datetime full-date required)`);
+} else if (lastmod) {
+  // Shape alone is not enough ("2026-13-45" matches): verify the components
+  // name a real calendar day before trusting the freshness comparison.
+  const [y, m, d] = lastmod.split("-").map(Number);
+  const real = new Date(Date.UTC(y, m - 1, d));
+  const valid =
+    real.getUTCFullYear() === y && real.getUTCMonth() === m - 1 && real.getUTCDate() === d;
+  need(valid, `sitemap lastmod "${lastmod}" is not a real calendar date`);
+  if (valid && contentDates.length) {
+    const newest = contentDates.sort().at(-1);
+    need(
+      lastmod >= newest,
+      `sitemap lastmod ${lastmod} is older than the newest content change (${newest}) — refresh it`
+    );
+  }
 }
 let robots = "";
 try { robots = readFileSync("robots.txt", "utf8"); } catch { need(false, "robots.txt missing"); }
