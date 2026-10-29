@@ -38,7 +38,7 @@ const TYPES = {
   ".ico": "image/x-icon",
 };
 
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
     const target = safeJoin(url.pathname);
@@ -63,4 +63,13 @@ createServer(async (req, res) => {
     res.writeHead(e.code === "EACCES" ? 403 : 404, { "content-type": "text/plain" });
     res.end("not found\n");
   }
-}).listen(PORT, "127.0.0.1", () => console.log(`serve: http://127.0.0.1:${PORT} -> ${ROOT}`));
+});
+server.on("error", (e) => {
+  console.error(`serve: cannot listen on 127.0.0.1:${PORT} — ${e.message}`);
+  process.exit(1);
+});
+server.listen(PORT, "127.0.0.1", () => {
+  // Report the *bound* port: with PORT=0 (or an ephemeral port from the
+  // environment) the requested number is not the one actually serving.
+  console.log(`serve: http://127.0.0.1:${server.address().port} -> ${ROOT}`);
+});
