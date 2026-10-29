@@ -10,14 +10,36 @@ import { extname, isAbsolute, join, normalize, relative, sep } from "node:path";
 const ROOT = process.cwd();
 const PORT = Number(process.argv[2] ?? process.env.PORT ?? 4173);
 
-// Serve only files under ROOT. Called after normalization so that any
-// remaining ".." (e.g. from %2e%2e decoding) is caught. Note: req.url must be
-// parsed by URL *before* decodeURIComponent — URL normalises raw dot segments,
-// while decoding first would hand raw "../" to this check. Directory-style
-// paths (".../") get index.html appended before containment so that "/" maps
-// to ROOT/index.html rather than being rejected as ROOT itself.
+// Serve only files under ROOT. Two independent layers:
+//
+// 1. rejectsRawPath() runs on the RAW request target, before URL parsing.
+//    Node's URL parser resolves dot segments (RFC 3986 §5.2.4), so a raw
+//    "/../secret" arrives here as "/secret" and would sail through the
+//    containment check below while the file actually read is the one above
+//    ROOT. Dot segments (plain, percent-encoded or mixed) are therefore
+//    refused outright.
+// 2. safeJoin() then decodes the URL-parsed path exactly once, after
+//    refusing encoded path separators — so decoding can never create path
+//    structure, and no in-root file becomes reachable through the encoding
+//    of its name (e.g. /data%2fproducts.json).
+function rejectsRawPath(rawTarget) {
+  const q = rawTarget.indexOf("?");
+  const path = q === -1 ? rawTarget : rawTarget.slice(0, q);
+  // "..", ".%2e", "%2e.", "%2e%2e" — each preceded by a separator (or the
+  // start of the target) and followed by a separator (or the end).
+  return /(?:^|[\\/])(?:%2e|\.){2}(?:$|[\\/]|%2f|%5c)/i.test(path);
+}
+
 function safeJoin(urlPathname) {
-  let decoded = decodeURIComponent(urlPathname);
+  if (/%(?:2f|5c)[^%]*$|%(?:2f|5c)$/i.test(urlPathname)) {
+    return null; // %2f, %5C or a trailing half of one: separators, not names
+  }
+  let decoded;
+  try {
+    decoded = decodeURIComponent(urlPathname);
+  } catch {
+    return null; // malformed percent-encoding: a bad request, not a file
+  }
   if (decoded.endsWith("/")) decoded += "index.html";
   const abs = normalize(join(ROOT, decoded));
   const rel = relative(ROOT, abs);
@@ -40,6 +62,11 @@ const TYPES = {
 
 const server = createServer(async (req, res) => {
   try {
+    if (rejectsRawPath(req.url ?? "/")) {
+      res.writeHead(403, { "content-type": "text/plain" });
+      res.end("forbidden\n");
+      return;
+    }
     const url = new URL(req.url, "http://localhost");
     const target = safeJoin(url.pathname);
     if (!target) {
@@ -56,6 +83,7 @@ const server = createServer(async (req, res) => {
     res.end(body);
   } catch (e) {
     if (e instanceof URIError) {
+      // Query-string decoding (safeJoin handles path decoding itself).
       res.writeHead(400, { "content-type": "text/plain" });
       res.end("bad request\n");
       return;
