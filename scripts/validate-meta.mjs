@@ -164,6 +164,29 @@ for (const img of html.matchAll(/<img\b[^>]*>/gi)) {
   need(/\balt=/.test(img[0]), `<img> without alt attribute: ${img[0].slice(0, 80)}…`);
 }
 
+// ---- Accessibility baseline: aria-label only where the role allows naming ----
+// Generic containers (div, span, p, pre, ...) have no accessible role, so an
+// aria-label on them is ignored by assistive technology (WCAG 4.1.2; axe
+// flags this as aria-prohibited-attr, impact "serious"). The list mirrors
+// axe-core's own bundled element spec (namingProhibited). An explicit role=
+// (e.g. role="img" on a flow-oriented <pre>) makes naming legitimate.
+const NAMING_PROHIBITED = new Set([
+  "abbr", "b", "bdi", "bdo", "body", "caption", "cite", "code", "data", "dd", "del",
+  "div", "em", "figcaption", "i", "ins", "kbd", "label", "legend", "mark", "p",
+  "pre", "q", "rp", "rt", "s", "samp", "small", "span", "strong", "sub", "sup",
+  "time", "u", "var",
+]);
+for (const m of html.matchAll(/<([a-z][a-z0-9]*)\b[^>]*>/gi)) {
+  const tag = m[1].toLowerCase();
+  if (!NAMING_PROHIBITED.has(tag)) continue;
+  const attrs = m[0];
+  const named = /\s(aria-label|aria-labelledby)=/.test(attrs);
+  const hasRole = /\srole\s*=/.test(attrs);
+  if (named && !hasRole) {
+    errors.push(`<${tag}> carries aria-label without an explicit role (its role prohibits naming)`);
+  }
+}
+
 // ---- Live-status wiring vs generated data ----
 let products = null;
 try {
