@@ -1,0 +1,131 @@
+/**
+ * Offline tests for assets/app.js (node:test, no browser).
+ *
+ * app.js is a browser IIFE, so these tests load the real file inside a
+ * minimal DOM/fetch shim: document.querySelectorAll over stub nodes,
+ * window, fetch returning a canned scenario per URL, and a fetch that
+ * honours AbortSignal so the receive-timeout contract is observable.
+ *
+ *   node tests/app-js.test.mjs        (or: node --test)
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+
+const APP_JS = fileURLToPath(new URL("../assets/app.js", import.meta.url));
+
+const REPO = "henrygoldsmith07-wq/french-practice";
+const PRODUCTS = {
+  generatedAt: "2026-01-01T00:00:00.000Z",
+  source: "api.github.com",
+  products: {
+    [REPO]: { repo: REPO, stars: 1230, forks: 4, openIssues: 2, pushedAt: "2026-10-20T00:00:00Z", archived: false },
+  },
+};
+
+/**
+ * Runs assets/app.js once with the given scenario and returns the stub
+ * node whose text the script would render, plus what happened.
+ */
+function runApp({ productsStatus = 200, productsBody = PRODUCTS, productsHeaders, stall = false } = {}) {
+  const liveNode = { attrs: { "data-live-repo": REPO }, textContent: "" };
+  liveNode.getAttribute = (name) => liveNode.attrs[name] ?? null;
+  const observed = { fetchCalls: [], aborted: false, unhandled: [], timeoutMs: null };
+
+  const onUnhandled = (reason) => observed.unhandled.push(String(reason?.message ?? reason));
+  process.on("unhandledRejection", onUnhandled);
+
+  const document = {
+    addEventListener() {},
+    querySelectorsAll: [liveNode],
+    querySelectorAll() {
+      return this.querySelectorsAll;
+    },
+  };
+  const fetchShim = (url, init) => {
+    observed.fetchCalls.push({ url: String(url), signal: init?.signal });
+    if (String(url).includes("products.json")) {
+      if (stall) {
+        // Never settles on its own; rejects only if/when aborted.
+        return new Promise((_, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            observed.aborted = true;
+            reject(new Error("The operation was aborted"));
+          });
+        });
+      }
+      // 204/205/304 are null-body statuses: constructing them with a body
+      // throws, which is exactly what a browser's fetch never does.
+      const nullBody = productsStatus === 204 || productsStatus === 205 || productsStatus === 304;
+      return Promise.resolve(
+        new Response(nullBody ? null : JSON.stringify(productsBody), {
+          status: productsStatus,
+          headers: productsHeaders ?? { "content-type": "application/json" },
+        })
+      );
+    }
+    return Promise.resolve(new Response("{}", { status: 404 })); // analytics.json absent
+  };
+
+  const context = {
+    document,
+    fetch: fetchShim,
+    Response,
+    // AbortSignal.timeout with the same contract but a short fuse: the
+    // requested duration is recorded and asserted, the abort itself fires
+    // quickly so the test observes the abort rather than sleeping 8s.
+    AbortSignal: {
+      timeout(ms) {
+        observed.timeoutMs = ms;
+        const c = new AbortController();
+        setTimeout(() => c.abort(), 5);
+        return c.signal;
+      },
+    },
+    location: { protocol: "https:" },
+    console,
+    setTimeout,
+  };
+  context.window = context;
+  vm.createContext(context);
+  vm.runInContext(readFileSync(APP_JS, "utf8"), context, { filename: "assets/app.js" });
+
+  return {
+    liveNode,
+    observed,
+    settle: async () => {
+      // Let the fetch chain and any abort race finish.
+      await new Promise((r) => setTimeout(r, 50));
+      process.off("unhandledRejection", onUnhandled);
+    },
+  };
+}
+
+test("app.js: live-status fetch is bounded by an abort signal", async () => {
+  const { observed, settle } = runApp({ stall: true });
+  await settle();
+  assert.equal(observed.fetchCalls.length, 2);
+  const call = observed.fetchCalls.find((c) => c.url.includes("products.json"));
+  assert.ok(call, "products.json must be fetched");
+  assert.ok(call.signal, "the live-status fetch must carry an AbortSignal (stalled connections must not hang the enhancement)");
+  assert.equal(observed.timeoutMs, 8000, "the receive timeout must be bounded (8s), not unbounded");
+  assert.ok(observed.aborted, "the signal must actually abort a stalled response");
+  assert.equal(observed.unhandled.length, 0, "the abort must be swallowed, not surface as an unhandled rejection");
+});
+
+test("app.js: a response without an OK body (e.g. 304) renders nothing", async () => {
+  const { liveNode, settle } = runApp({ productsStatus: 304, productsHeaders: { "content-type": "application/json" } });
+  await settle();
+  assert.equal(liveNode.textContent, "", "304 has no body: the page must stay unchanged");
+  // Pin, not a regression test: the old code already stayed empty here
+  // because its r.ok gate short-circuits before r.json(). This exists to
+  // catch a future refactor that parses the body unconditionally.
+});
+
+test("app.js: still renders live status from a good products.json", async () => {
+  const { liveNode, settle } = runApp();
+  await settle();
+  assert.match(liveNode.textContent, /★ 1\.2k · updated \d+[dw] ago · 2 open issues/);
+});

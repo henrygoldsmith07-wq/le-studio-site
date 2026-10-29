@@ -41,7 +41,10 @@
     if (p.openIssues > 0) bits.push(p.openIssues + " open issues");
     return bits.join(" \u00b7 ");
   }
-  fetch("./data/products.json", { cache: "no-cache" })
+  // Bounded by its own timeout: a response that never arrives (stalled
+  // connection, hung proxy) must not leave the enhancement hanging until
+  // the tab closes. Abort rejections are swallowed by the existing catch.
+  fetch("./data/products.json", { cache: "no-cache", signal: AbortSignal.timeout(8000) })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
       if (!data || !data.products) return;
