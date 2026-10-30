@@ -46,14 +46,53 @@ async function gh(pathname, attempt = 1) {
     err.status = res.status;
     throw err;
   }
-  return res.json();
+  const body = await res.json();
+  // A 200 does not guarantee repository data: a captive portal or broken
+  // proxy can answer with a non-JSON body (res.json() rejects above) or with
+  // JSON of the wrong shape. Feeding such a payload into products.json would
+  // publish bogus live status, so it fails like any other bad response.
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    const err = new Error(
+      `${pathname} -> unexpected payload: expected a JSON object, got ${
+        body === null ? "null" : Array.isArray(body) ? "array" : typeof body
+      }`
+    );
+    err.status = res.status;
+    throw err;
+  }
+  return body;
 }
 
 async function main() {
   let previousFile = null;
   try {
     previousFile = JSON.parse(readFileSync("data/products.json", "utf8"));
-  } catch {}
+  } catch (e) {
+    if (e.code !== "ENOENT") {
+      // A file that exists but does not parse cannot serve as the previous
+      // run's cache: continuing would treat it as empty and then overwrite
+      // it, destroying whatever it held. Say so and stop; deleting the file
+      // is the explicit way to start over.
+      console.error(`fetch-github-data: data/products.json is not valid JSON (${e.message}) — refusing to overwrite it; delete it or fix it first`);
+      process.exit(1);
+    }
+    // ENOENT: no previous data (first run) — nothing to cache.
+  }
+  if (previousFile !== null) {
+    const shapeOk =
+      previousFile &&
+      typeof previousFile === "object" &&
+      !Array.isArray(previousFile) &&
+      typeof previousFile.generatedAt === "string" &&
+      typeof previousFile.source === "string" &&
+      previousFile.products &&
+      typeof previousFile.products === "object" &&
+      !Array.isArray(previousFile.products);
+    if (!shapeOk) {
+      console.error("fetch-github-data: data/products.json is not the { generatedAt, source, products } object this script writes — refusing to trust it as the previous cache; delete it or fix it first");
+      process.exit(1);
+    }
+  }
   const previous = previousFile?.products ?? {};
 
   const products = {};
@@ -66,6 +105,8 @@ async function main() {
   // as "not publicly listable" and keep going; genuine failures (5xx, rate
   // limiting, network) still fail the job so real breakage stays visible.
   const unlisted = [];
+  // Repos that failed AND have no previous data (see the guard below).
+  const uncacheable = [];
 
   await Promise.all(
     REPOS.map(async (repo) => {
@@ -93,7 +134,13 @@ async function main() {
         console.log(`  ok: ${repo} (stars: ${entry.stars})`);
       } catch (e) {
         if (e.status === 404) unlisted.push(repo);
-        else failures.push(`${repo}: ${e.message}`);
+        else {
+          failures.push(`${repo}: ${e.message}`);
+          // A failure with no previous data to fall back on means the rewrite
+          // below would silently drop this repository's live status from the
+          // page, so the result must not be published at all.
+          if (!previous[repo]) uncacheable.push(repo);
+        }
         if (previous[repo]) {
           products[repo] = previous[repo];
           console.warn(`  kept previous data for ${repo}`);
@@ -103,6 +150,24 @@ async function main() {
   );
 
   const ordered = Object.fromEntries(Object.entries(products).sort(([a], [b]) => a.localeCompare(b)));
+
+  // Report every failure before deciding what to publish, so the log always
+  // names the repos that could not be refreshed, whatever the outcome.
+  if (failures.length) {
+    for (const f of failures) console.error(`  fail: ${f}`);
+    // A failure with no previous data to fall back on cannot appear in the
+    // result, so the rewrite below would silently drop that repository's live
+    // status from the page (or publish an empty products.json when every repo
+    // failed). Publishing such a result is worse than publishing nothing: the
+    // workflow would commit it and the page would show "unknown" status for a
+    // repo it previously described. Fail without writing anything.
+    if (uncacheable.length) {
+      for (const repo of uncacheable) console.error(`  refuse: ${repo} has no previous data to fall back on; not writing a result that would omit it`);
+      process.exitCode = 1;
+      return;
+    }
+    process.exitCode = 1;
+  }
 
   // Rewrite data/products.json only when the product payload actually
   // changed. generatedAt alone is not a change: rewriting it on every run
@@ -127,11 +192,6 @@ async function main() {
 
   if (unlisted.length) {
     console.log(`  not visible to this token (private or removed): ${unlisted.join(", ")}`);
-  }
-
-  if (failures.length) {
-    for (const f of failures) console.error(`  fail: ${f}`);
-    process.exitCode = 1;
   }
 }
 
