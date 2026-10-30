@@ -141,3 +141,32 @@ test("a malformed JSON-LD block is ignored, not a crash", () => {
     }
   );
 });
+
+test("--file / --url without a value are usage errors, not undefined fetches", () => {
+  withSandbox({ "index.html": PAGE("x") }, ({ run }) => {
+    for (const [flag, re] of [
+      ["--file", /--file needs a path/],
+      ["--url", /--url needs a base URL/],
+    ]) {
+      const r = run(flag);
+      assert.equal(r.status, 1, `"${flag}" with no value must exit 1\nstdout:\n${r.stdout}\nstderr:\n${r.stderr}`);
+      assert.match(r.stderr, re, `"${flag}" with no value must print the usage error`);
+      assert.doesNotMatch(r.stderr, /TypeError|ERR_INVALID_URL/, `"${flag}" must not leak a raw error`);
+    }
+  });
+});
+
+test("--url and --file together are rejected instead of one mode silently winning", () => {
+  withSandbox(
+    {
+      "index.html": PAGE("x"),
+      "other.html": PAGE("y"),
+    },
+    ({ run }) => {
+      const r = run("--url", "https://example.com", "--file", "other.html");
+      assert.equal(r.status, 1, `the modes must not combine\nstdout:\n${r.stdout}\nstderr:\n${r.stderr}`);
+      assert.match(r.stderr, /--url and --file are mutually exclusive/);
+      assert.doesNotMatch(r.stderr, /TypeError/, "must not leak a raw error");
+    }
+  );
+});

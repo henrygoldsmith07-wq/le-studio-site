@@ -18,9 +18,20 @@ import path from "node:path";
 
 const OFFLINE = process.argv.includes("--offline");
 const fileIdx = process.argv.indexOf("--file");
+const URL_IDX = process.argv.indexOf("--url");
+// "--file"/"--url" without a value used to surface as "cannot read
+// undefined" or an ERR_INVALID_URL crash after the mode was already chosen;
+// a "--url x --file y" combination used to run URL mode and silently ignore
+// the file. Both are usage errors: reject them before any work starts.
+const usage = (why) => {
+  console.error(`check-links: ${why} — usage: node scripts/check-links.mjs [--offline] [--file index.html] [--url <base>]`);
+  process.exit(1);
+};
+if (fileIdx > -1 && !process.argv[fileIdx + 1]) usage("--file needs a path");
+if (URL_IDX > -1 && !process.argv[URL_IDX + 1]) usage("--url needs a base URL");
+if (URL_IDX > -1 && fileIdx > -1) usage("--url and --file are mutually exclusive");
 const FILE = fileIdx > -1 ? process.argv[fileIdx + 1] : "index.html";
-const urlIdx = process.argv.indexOf("--url");
-const BASE = urlIdx > -1 ? process.argv[urlIdx + 1] : null;
+const BASE = URL_IDX > -1 ? process.argv[URL_IDX + 1] : null;
 const ROOT = process.cwd();
 const TIMEOUT_MS = 20000;
 
