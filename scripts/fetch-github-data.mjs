@@ -127,8 +127,11 @@ async function main() {
         try {
           const rel = await gh(`/repos/${repo}/releases/latest`);
           entry.latestRelease = { tag: rel.tag_name, publishedAt: rel.published_at, url: rel.html_url };
-        } catch {
-          // repos without releases are fine
+        } catch (e) {
+          // A missing release is expected, but auth/rate-limit/network/server
+          // failures must remain visible instead of being mistaken for a repo
+          // with no releases.
+          if (e.status !== 404) throw e;
         }
         products[repo] = entry;
         console.log(`  ok: ${repo} (stars: ${entry.stars})`);

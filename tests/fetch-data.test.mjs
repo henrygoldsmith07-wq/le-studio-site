@@ -161,6 +161,15 @@ test("a 200 JSON payload of the wrong shape fails the run instead of being writt
   });
 });
 
+test("a release API failure is reported instead of being mistaken for no release", () => {
+  withSandbox(({ run, fileText }) => {
+    const out = run({ repo: { body: repoBody(3) }, releases: { status: 503, body: { message: "upstream unavailable" } } });
+    assert.equal(out.status, 1, `a release API failure must fail the run\nstdout:\n${out.stdout}\nstderr:\n${out.stderr}`);
+    assert.match(out.stderr, /releases\/latest -> HTTP 503/);
+    assert.equal(fileText(), null, "no data/products.json may be written when release data cannot be refreshed");
+  });
+});
+
 test("a corrupted data/products.json is refused instead of being silently overwritten", () => {
   withSandbox(({ dir, run, writeProductsFile }) => {
     run(scenario(3));
