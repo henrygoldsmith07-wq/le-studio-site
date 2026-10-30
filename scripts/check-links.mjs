@@ -106,7 +106,17 @@ async function checkRemotes(urls) {
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter((l) => l && !l.startsWith("#"));
-  } catch {}
+  } catch (e) {
+    // A missing ignore file is the normal case. A file that exists but
+    // cannot be read is not: the ignore list is the documented carve-out
+    // for registered-but-down deployments, so silently proceeding would
+    // report known-dead URLs as failures. Say what happened and stop,
+    // consistent with the "cannot read FILE" handling for the page itself.
+    if (e.code !== "ENOENT") {
+      console.error(`check-links: cannot read .lycheeignore (${e.message})`);
+      process.exit(1);
+    }
+  }
   const active = urls.filter((u) => !ignored.some((i) => u.startsWith(i)));
   const skipped = urls.length - active.length;
   if (skipped > 0)
