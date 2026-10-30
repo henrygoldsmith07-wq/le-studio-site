@@ -81,7 +81,7 @@ async function fetchWithRetry(url) {
         headers: { "user-agent": "le-studio-site-link-checker/1.0 (+site quality CI)" },
       });
       if (res.ok || !softStatuses.has(res.status) || attempt === 2)
-        return { url, status: res.status, soft: softStatuses.has(res.status) && !res.ok };
+        return { url, status: res.status, soft: softStatuses.has(res.status) && !res.ok, text: await res.text() };
     } catch (e) {
       if (attempt === 2)
         return { url, error: e.name === "TimeoutError" ? "timeout" : String(e.cause?.code ?? e.message) };
@@ -124,12 +124,17 @@ async function checkRemotes(urls) {
 async function main() {
   let html;
   if (BASE) {
+    // One fetch serves both jobs: the reachability gate AND the body that
+    // every relative link is resolved against. A second unbounded request
+    // doubled the load on the origin, could answer differently from the
+    // gated response (links checked against a page the gate never approved),
+    // and hung without any timeout of its own.
     const first = await fetchWithRetry(BASE);
     if (first.error || first.status >= 400) {
       console.error(`check-links: cannot fetch ${BASE} (${first.error ?? `HTTP ${first.status}`})`);
       process.exit(1);
     }
-    html = await (await fetch(BASE)).text();
+    html = first.text;
   } else {
     try {
       html = readFileSync(path.join(ROOT, FILE), "utf8");
