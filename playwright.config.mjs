@@ -2,6 +2,10 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "tests",
+  // Keep node:test unit tests out of Playwright's collection: its default
+  // testMatch also matches *.test.mjs, and importing that file would run the
+  // unit suite inside Playwright's process.
+  testIgnore: "**/*.test.mjs",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

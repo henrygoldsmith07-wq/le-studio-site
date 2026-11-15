@@ -8,6 +8,8 @@
  *   SITE_URL=https://example.com node scripts/validate-meta.mjs
  */
 import { readFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
 
 const SITE = (
   process.env.SITE_URL ||
@@ -116,8 +118,41 @@ if (graph) {
 // ---- Sitemap + robots.txt ----
 let sitemap = "";
 try { sitemap = readFileSync("sitemap.xml", "utf8"); } catch { need(false, "sitemap.xml missing"); }
-const loc = sitemap.match(/<loc>([^<]+)<\/loc>/)?.[1];
+const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+// A sitemap that parses but advertises zero URLs (truncated regeneration,
+// an emptied <urlset>) is exactly what search engines would index: nothing.
+need(locs.length >= 1, "sitemap.xml contains no <loc> — a zero-URL sitemap de-indexes the site");
+const loc = locs[0];
 if (loc) need(loc === canonical, `sitemap <loc> "${loc}" !== canonical`);
+// lastmod must track the last real content change (index.html or app.js),
+// otherwise search engines keep the previous content cached. The date of
+// each file's last commit is what a real deployment would serve from.
+const contentDates = ["index.html", "assets/app.js"].map((f) => {
+  try {
+    return execFileSync("git", ["log", "-1", "--format=%ad", "--date=short", "--", f], { encoding: "utf8" }).trim();
+  } catch {
+    return null; // not a git checkout (e.g. tarball export) — skip the check
+  }
+}).filter(Boolean);
+const lastmod = sitemap.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]?.trim() ?? null;
+if (lastmod && !/^\d{4}-\d{2}-\d{2}$/.test(lastmod)) {
+  need(false, `sitemap lastmod "${lastmod}" is not a YYYY-MM-DD date (W3C Datetime full-date required)`);
+} else if (lastmod) {
+  // Shape alone is not enough ("2026-13-45" matches): verify the components
+  // name a real calendar day before trusting the freshness comparison.
+  const [y, m, d] = lastmod.split("-").map(Number);
+  const real = new Date(Date.UTC(y, m - 1, d));
+  const valid =
+    real.getUTCFullYear() === y && real.getUTCMonth() === m - 1 && real.getUTCDate() === d;
+  need(valid, `sitemap lastmod "${lastmod}" is not a real calendar date`);
+  if (valid && contentDates.length) {
+    const newest = contentDates.sort().at(-1);
+    need(
+      lastmod >= newest,
+      `sitemap lastmod ${lastmod} is older than the newest content change (${newest}) — refresh it`
+    );
+  }
+}
 let robots = "";
 try { robots = readFileSync("robots.txt", "utf8"); } catch { need(false, "robots.txt missing"); }
 const smLine = robots.match(/^Sitemap:\s*(\S+)/mi)?.[1];
@@ -125,27 +160,65 @@ need(smLine === `${SITE}/sitemap.xml`, 'robots.txt Sitemap line must point at SI
 need(/^\s*User-agent:\s*\*\s*$/im.test(robots) && /^\s*Allow:\s*\/\s*$/im.test(robots), "robots.txt must allow all user agents");
 
 // ---- Local assets referenced by the page must exist ----
+// Only genuine relative/absolute filesystem paths may reach the disk checks:
+// protocol-relative ("//host/x") URLs are remote references, not local assets,
+// and must not be resolved against the repository.
 const refs = new Set();
 for (const m of html.matchAll(/(?:src|href|srcset)=["']([^"']+)["']/gi)) {
   for (const part of m[1].split(",")) {
     let u = part.trim().split(/\s+/)[0];
     if (!u || u.startsWith("#")) continue;
-    if (/^(https?:|mailto:|tel:|data:)/i.test(u)) continue;
+    if (/^(https?:|mailto:|tel:|data:|javascript:)/i.test(u)) continue;
+    if (u.startsWith("//")) continue; // protocol-relative URL: remote, not local
     u = u.replace(/\?[^?]*$/, "").split("#")[0];
     if (u) refs.add(u.replace(/^\//, ""));
+  }
 }
-}
-for (const r of ["assets/app.js", ...refs]) {
-  need(existsSync(r), `referenced asset missing on disk: ${r}`);
-}
-for (const src of [...html.matchAll(/<source[^>]+srcset=["']([^"']+)["']/gi)].map((m) => m[1])) {
-  const f = src.split(/\s+/)[0].replace(/^\//, "");
-  need(existsSync(f), `<picture> source missing on disk: ${f}`);
+const ROOT = path.resolve(".");
+const schemeRe = /^[a-z][a-z0-9+.-]*:/i;
+const checkLocal = (raw, label) => {
+  if (schemeRe.test(raw)) return; // absolute URL — not a repo asset
+  const abs = path.normalize(path.join(ROOT, raw));
+  if (!abs.startsWith(ROOT + path.sep)) return; // escapes the deploy root: not a local asset
+  need(existsSync(abs), `${label}: ${raw}`);
+};
+if (/<base\s/i.test(html)) {
+  // With <base href>, document-relative refs resolve against the base URL
+  // rather than the deploy root, so the disk checks below would be wrong.
+  warnings.push("<base> element found — local-asset existence checks skipped");
+} else {
+  for (const r of ["assets/app.js", ...refs]) checkLocal(r, "referenced asset missing on disk");
+  for (const src of [...html.matchAll(/<source[^>]+srcset=["']([^"']+)["']/gi)].map((m) => m[1])) {
+    checkLocal(src.split(/\s+/)[0], "<picture> source missing on disk");
+  }
 }
 
 // ---- Accessibility baseline: every img needs an alt attribute ----
 for (const img of html.matchAll(/<img\b[^>]*>/gi)) {
   need(/\balt=/.test(img[0]), `<img> without alt attribute: ${img[0].slice(0, 80)}…`);
+}
+
+// ---- Accessibility baseline: aria-label only where the role allows naming ----
+// Generic containers (div, span, p, pre, ...) have no accessible role, so an
+// aria-label on them is ignored by assistive technology (WCAG 4.1.2; axe
+// flags this as aria-prohibited-attr, impact "serious"). The list mirrors
+// axe-core's own bundled element spec (namingProhibited). An explicit role=
+// (e.g. role="img" on a flow-oriented <pre>) makes naming legitimate.
+const NAMING_PROHIBITED = new Set([
+  "abbr", "b", "bdi", "bdo", "body", "caption", "cite", "code", "data", "dd", "del",
+  "div", "em", "figcaption", "i", "ins", "kbd", "label", "legend", "mark", "p",
+  "pre", "q", "rp", "rt", "s", "samp", "small", "span", "strong", "sub", "sup",
+  "time", "u", "var",
+]);
+for (const m of html.matchAll(/<([a-z][a-z0-9]*)\b[^>]*>/gi)) {
+  const tag = m[1].toLowerCase();
+  if (!NAMING_PROHIBITED.has(tag)) continue;
+  const attrs = m[0];
+  const named = /\s(aria-label|aria-labelledby)=/.test(attrs);
+  const hasRole = /\srole\s*=/.test(attrs);
+  if (named && !hasRole) {
+    errors.push(`<${tag}> carries aria-label without an explicit role (its role prohibits naming)`);
+  }
 }
 
 // ---- Live-status wiring vs generated data ----
@@ -157,6 +230,13 @@ try {
   for (const [repo, p] of Object.entries(products.products)) {
     for (const k of ["repo", "url", "stars", "pushedAt"]) need(k in p, `products.json[${repo}] missing ${k}`);
     need(p.repo === repo, `products.json key/repo mismatch: ${repo}`);
+    need(typeof p.repo === "string" && p.repo.length > 0, `products.json[${repo}].repo must be a non-empty string`);
+    need(typeof p.url === "string" && /^https:\/\//.test(p.url), `products.json[${repo}].url must be an absolute https URL`);
+    for (const k of ["stars", "forks", "openIssues"]) {
+      need(Number.isInteger(p[k]) && p[k] >= 0, `products.json[${repo}].${k} must be a non-negative integer`);
+    }
+    need(typeof p.pushedAt === "string" && !Number.isNaN(Date.parse(p.pushedAt)), `products.json[${repo}].pushedAt must be a valid date`);
+    need(typeof p.archived === "boolean", `products.json[${repo}].archived must be boolean`);
   }
 } catch (e) {
   need(false, `data/products.json unreadable: ${e.message}`);

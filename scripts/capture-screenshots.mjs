@@ -12,7 +12,6 @@ import { spawnSync } from "node:child_process";
 import { chromium } from "@playwright/test";
 
 const APP = process.env.FRENCH_APP_URL ?? "https://claude-code-alpha-nine.vercel.app/";
-const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",") : null;
 
 // Candidates are tried in order; first route that answers wins.
 const TARGETS = [
@@ -20,6 +19,22 @@ const TARGETS = [
   { name: "arena", url: APP, candidates: ["/arena", "/#/arena", "/?screen=arena"] },
   { name: "vocab", url: APP, candidates: ["/vocab", "/review", "/#/vocab", "/?screen=vocab"] },
 ];
+const TARGET_NAMES = new Set(TARGETS.map((t) => t.name));
+
+const onlyIdx = process.argv.indexOf("--only");
+// "--only" without a value used to crash on undefined.split() with a raw
+// stack trace, and an unknown name used to launch a browser (tens of
+// seconds, and a red herring if the launch itself fails) only to capture
+// nothing. Both are usage errors: report them in serve.mjs's one-line
+// style, before any browser is started.
+const ONLY = onlyIdx > -1 ? process.argv[onlyIdx + 1]?.split(",") : null;
+if (onlyIdx > -1 && (!ONLY || ONLY.some((n) => !TARGET_NAMES.has(n)))) {
+  console.error(
+    `capture-screenshots: --only needs a comma-separated list of ${[...TARGET_NAMES].join(", ")}: ` +
+      `node scripts/capture-screenshots.mjs [--only home]`
+  );
+  process.exit(1);
+}
 
 async function capture(target, browser) {
   for (const route of target.candidates) {

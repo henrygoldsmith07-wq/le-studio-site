@@ -36,6 +36,11 @@ workflow (Actions tab), review the snapshots PR it opens, and merge it. That
 merge is the approval step; nothing auto-commits new baselines. To preview a
 change locally first: `npm run test:update`.
 
+> **Current status (2026-10):** the checked-in baselines were captured before
+> the October roadmap expansion, so the full `npm test` run fails the three
+> visual comparisons until they are refreshed via the workflow above. The
+> metadata, link, accessibility and functional tests are unaffected.
+
 ### Broken links
 
 External URLs matching a prefix in `.lycheeignore` are skipped with a warning.
@@ -49,10 +54,11 @@ target is reachable again — CI then guards it like every other link.
 npm run validate          # SEO/OG/JSON-LD/canonical/sitemap/robots consistency
 npm run check:links       # broken-link check incl. network (--offline for local-only)
 npm run fetch:data        # refresh data/products.json from the GitHub API (GITHUB_TOKEN optional)
-npm run images            # regenerate WebP variants from PNGs (sharp)
+npm run images            # regenerate WebP variants for screenshots (sharp)
 npm run shots             # re-capture app screenshots via Playwright
 npm test                  # visual regression + axe accessibility
 npm run serve             # static server on :4173
+node --test               # offline unit tests for scripts (node:test)
 ```
 
 ## Live product status & CTA tracking

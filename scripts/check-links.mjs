@@ -18,9 +18,20 @@ import path from "node:path";
 
 const OFFLINE = process.argv.includes("--offline");
 const fileIdx = process.argv.indexOf("--file");
+const URL_IDX = process.argv.indexOf("--url");
+// "--file"/"--url" without a value used to surface as "cannot read
+// undefined" or an ERR_INVALID_URL crash after the mode was already chosen;
+// a "--url x --file y" combination used to run URL mode and silently ignore
+// the file. Both are usage errors: reject them before any work starts.
+const usage = (why) => {
+  console.error(`check-links: ${why} — usage: node scripts/check-links.mjs [--offline] [--file index.html] [--url <base>]`);
+  process.exit(1);
+};
+if (fileIdx > -1 && !process.argv[fileIdx + 1]) usage("--file needs a path");
+if (URL_IDX > -1 && !process.argv[URL_IDX + 1]) usage("--url needs a base URL");
+if (URL_IDX > -1 && fileIdx > -1) usage("--url and --file are mutually exclusive");
 const FILE = fileIdx > -1 ? process.argv[fileIdx + 1] : "index.html";
-const urlIdx = process.argv.indexOf("--url");
-const BASE = urlIdx > -1 ? process.argv[urlIdx + 1] : null;
+const BASE = URL_IDX > -1 ? process.argv[URL_IDX + 1] : null;
 const ROOT = process.cwd();
 const TIMEOUT_MS = 20000;
 
@@ -70,7 +81,7 @@ async function fetchWithRetry(url) {
         headers: { "user-agent": "le-studio-site-link-checker/1.0 (+site quality CI)" },
       });
       if (res.ok || !softStatuses.has(res.status) || attempt === 2)
-        return { url, status: res.status, soft: softStatuses.has(res.status) && !res.ok };
+        return { url, status: res.status, soft: softStatuses.has(res.status) && !res.ok, text: await res.text() };
     } catch (e) {
       if (attempt === 2)
         return { url, error: e.name === "TimeoutError" ? "timeout" : String(e.cause?.code ?? e.message) };
@@ -95,7 +106,17 @@ async function checkRemotes(urls) {
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter((l) => l && !l.startsWith("#"));
-  } catch {}
+  } catch (e) {
+    // A missing ignore file is the normal case. A file that exists but
+    // cannot be read is not: the ignore list is the documented carve-out
+    // for registered-but-down deployments, so silently proceeding would
+    // report known-dead URLs as failures. Say what happened and stop,
+    // consistent with the "cannot read FILE" handling for the page itself.
+    if (e.code !== "ENOENT") {
+      console.error(`check-links: cannot read .lycheeignore (${e.message})`);
+      process.exit(1);
+    }
+  }
   const active = urls.filter((u) => !ignored.some((i) => u.startsWith(i)));
   const skipped = urls.length - active.length;
   if (skipped > 0)
@@ -113,12 +134,17 @@ async function checkRemotes(urls) {
 async function main() {
   let html;
   if (BASE) {
+    // One fetch serves both jobs: the reachability gate AND the body that
+    // every relative link is resolved against. A second unbounded request
+    // doubled the load on the origin, could answer differently from the
+    // gated response (links checked against a page the gate never approved),
+    // and hung without any timeout of its own.
     const first = await fetchWithRetry(BASE);
     if (first.error || first.status >= 400) {
       console.error(`check-links: cannot fetch ${BASE} (${first.error ?? `HTTP ${first.status}`})`);
       process.exit(1);
     }
-    html = await (await fetch(BASE)).text();
+    html = first.text;
   } else {
     try {
       html = readFileSync(path.join(ROOT, FILE), "utf8");
