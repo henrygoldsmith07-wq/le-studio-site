@@ -11,7 +11,7 @@ import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { chromium } from "@playwright/test";
 
-const APP = process.env.FRENCH_APP_URL ?? "https://claude-code-alpha-nine.vercel.app/";
+const APP = process.env.FRENCH_APP_URL ?? "https://french-practice-ivory.vercel.app";
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",") : null;
 
 // Candidates are tried in order; first route that answers wins.

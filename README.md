@@ -19,7 +19,7 @@ directory `.` (repo root). Cache headers for images/assets/data live in
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| `quality.yml` | PRs + pushes to main | Metadata/canonical/sitemap validation, local link integrity, network broken-link check, Lighthouse CI against performance/a11y/best-practices/SEO budgets, Playwright visual regression + axe accessibility scans |
+| `quality.yml` | PRs + pushes to main | Metadata/canonical/sitemap validation, local link integrity, network broken-link check, Lighthouse CI against performance/a11y/best-practices/SEO budgets, Playwright visual regression, axe accessibility and site-behaviour scans |
 | `freshness.yml` | Daily 06:00 UTC (+ Mondays for screenshots) | Pulls stars/activity/releases from the GitHub API into `data/products.json`; re-captures app screenshots from the live app |
 | `deploy-preview.yml` | Vercel `deployment_status` events (or manual dispatch with a URL) | Validates a deployed preview: robots/sitemap reachability, full broken-link check against the URL, Lighthouse run |
 
@@ -39,9 +39,14 @@ change locally first: `npm run test:update`.
 ### Broken links
 
 External URLs matching a prefix in `.lycheeignore` are skipped with a warning.
-Lines carry comments explaining why (currently: Vercel deployments returning
-404 after the 2026-08-21 migration, private repos). Delete a line once its
-target is reachable again — CI then guards it like every other link.
+Lines carry comments explaining why. App CTAs point at the live homepages
+published in `data/products.json` (refreshed daily from the GitHub API); the
+dead URLs from the 2026-08-21 migration were replaced with those verified
+destinations and their exclusions removed, so CI now guards them. The only
+remaining exclusions are this site's own canonical host (the registered
+address), the RTK app (repo renamed to slimout, no public homepage) and a
+private repo. Delete a line once its target is reachable again — CI then guards it
+like every other link.
 
 ## Scripts
 
@@ -51,8 +56,9 @@ npm run check:links       # broken-link check incl. network (--offline for local
 npm run fetch:data        # refresh data/products.json from the GitHub API (GITHUB_TOKEN optional)
 npm run images            # regenerate WebP variants from PNGs (sharp)
 npm run shots             # re-capture app screenshots via Playwright
-npm test                  # visual regression + axe accessibility
+npm test                  # visual regression, axe accessibility + site behaviour
 npm run serve             # static server on :4173
+# PORT=4193 npm test       # use another port when 4173 is occupied locally
 ```
 
 ## Live product status & CTA tracking

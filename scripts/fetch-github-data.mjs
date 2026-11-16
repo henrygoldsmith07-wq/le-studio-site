@@ -70,6 +70,20 @@ async function main() {
     REPOS.map(async (repo) => {
       try {
         const d = await gh(`/repos/${repo}`);
+        // GitHub's open_issues_count includes pull requests, so it overstates
+        // real issues on most repos here. Search returns the true issue count.
+        // If the search call fails, leave the field out rather than publish a
+        // misleading number; the page simply omits that part of the status line.
+        let openIssues;
+        try {
+          // d.full_name follows GitHub renames (e.g. rtk -> slimout); the
+          // old name in REPOS returns 422 from the search API.
+          const q = encodeURIComponent(`repo:${d.full_name || repo} is:issue is:open`);
+          const search = await gh(`/search/issues?q=${q}&per_page=1`);
+          openIssues = search.total_count;
+        } catch (e) {
+          console.warn(`  issue count unavailable for ${repo}: ${e.message}`);
+        }
         const entry = {
           repo,
           url: d.html_url,
@@ -77,7 +91,7 @@ async function main() {
           description: d.description ?? "",
           stars: d.stargazers_count,
           forks: d.forks_count,
-          openIssues: d.open_issues_count,
+          ...(Number.isInteger(openIssues) ? { openIssues } : {}),
           pushedAt: d.pushed_at,
           archived: Boolean(d.archived),
           license: d.license?.spdx_id && d.license.spdx_id !== "NOASSERTION" ? d.license.spdx_id : null,

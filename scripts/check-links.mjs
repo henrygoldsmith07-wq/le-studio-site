@@ -61,7 +61,7 @@ function idsIn(html) {
   return new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]));
 }
 
-async function fetchWithRetry(url) {
+async function fetchWithRetry(url, withBody = false) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const res = await fetch(url, {
@@ -69,8 +69,14 @@ async function fetchWithRetry(url) {
         signal: AbortSignal.timeout(TIMEOUT_MS),
         headers: { "user-agent": "le-studio-site-link-checker/1.0 (+site quality CI)" },
       });
-      if (res.ok || !softStatuses.has(res.status) || attempt === 2)
-        return { url, status: res.status, soft: softStatuses.has(res.status) && !res.ok };
+      const soft = softStatuses.has(res.status) && !res.ok;
+      // res.url is the post-redirect address. Relative links in the document
+      // resolve against it, not against the URL we requested (a preview URL
+      // often redirects to a canonical host with a different base path).
+      const result = { url, finalUrl: res.url || url, status: res.status, soft };
+      if (withBody && (res.ok || (soft && attempt === 2))) result.body = await res.text();
+      if (res.ok || !soft || attempt === 2) return result;
+      await res.arrayBuffer().catch(() => {}); // release the connection before retrying
     } catch (e) {
       if (attempt === 2)
         return { url, error: e.name === "TimeoutError" ? "timeout" : String(e.cause?.code ?? e.message) };
@@ -112,13 +118,16 @@ async function checkRemotes(urls) {
 
 async function main() {
   let html;
+  let resolvedBase = BASE;
   if (BASE) {
-    const first = await fetchWithRetry(BASE);
+    const first = await fetchWithRetry(BASE, true);
     if (first.error || first.status >= 400) {
       console.error(`check-links: cannot fetch ${BASE} (${first.error ?? `HTTP ${first.status}`})`);
       process.exit(1);
     }
-    html = await (await fetch(BASE)).text();
+    html = first.body;
+    resolvedBase = first.finalUrl || BASE;
+    if (resolvedBase !== BASE) console.log(`check-links: followed redirect to ${resolvedBase}`);
   } else {
     try {
       html = readFileSync(path.join(ROOT, FILE), "utf8");
@@ -136,9 +145,9 @@ async function main() {
     for (const p of locals) {
       const [target] = p.split("#");
       if (!target) continue;
-      toCheck.add(new URL(target, BASE).href);
+      toCheck.add(new URL(target, resolvedBase).href);
     }
-    console.log(`check-links: URL mode — ${BASE} (${toCheck.size} link(s)/asset(s))`);
+    console.log(`check-links: URL mode — ${BASE} (${toCheck.size} link(s)/asset(s), resolved from ${resolvedBase})`);
     await checkRemotes([...toCheck]);
   } else {
     for (const p of locals) {

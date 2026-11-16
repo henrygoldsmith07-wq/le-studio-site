@@ -93,7 +93,7 @@ if (graph) {
   // every URL/@id anywhere in the graph must be absolute https on an allowed origin
   const origins = [
     SITE,
-    "https://claude-code-alpha-nine.vercel.app",
+    "https://french-practice-ivory.vercel.app",
     "https://solstice-calendar.vercel.app",
     "https://github.com",
   ];
@@ -118,6 +118,12 @@ let sitemap = "";
 try { sitemap = readFileSync("sitemap.xml", "utf8"); } catch { need(false, "sitemap.xml missing"); }
 const loc = sitemap.match(/<loc>([^<]+)<\/loc>/)?.[1];
 if (loc) need(loc === canonical, `sitemap <loc> "${loc}" !== canonical`);
+const lastmod = sitemap.match(/<lastmod>([^<]+)<\/lastmod>/i)?.[1];
+need(!!lastmod && !Number.isNaN(Date.parse(lastmod)), "sitemap <lastmod> missing or invalid");
+if (lastmod && !Number.isNaN(Date.parse(lastmod))) {
+  const ageDays = (Date.now() - Date.parse(lastmod)) / 86400000;
+  if (ageDays > 180) warnings.push(`sitemap <lastmod> is ${Math.round(ageDays)} days old`);
+}
 let robots = "";
 try { robots = readFileSync("robots.txt", "utf8"); } catch { need(false, "robots.txt missing"); }
 const smLine = robots.match(/^Sitemap:\s*(\S+)/mi)?.[1];

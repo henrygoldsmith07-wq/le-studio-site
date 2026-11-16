@@ -1,17 +1,16 @@
 # Links excluded from broken-link checks (one URL prefix per line, # = comment).
 #
-# NOTE (2026-08-22): every Vercel project below currently answers HTTP 404
-# (DEPLOYMENT_NOT_FOUND) following the 2026-08-21 app migration. The URLs stay
-# on the page because they are the registered canonical addresses.
-# DELETE a line here as soon as its deployment is live again — the checker
-# will then guard it like any other link.
+# NOTE (2026-11-16): app CTAs now point at the live homepages published in
+# data/products.json, refreshed daily from the GitHub API. The dead 2026-08-21
+# migration URLs were replaced with those verified live destinations, so their
+# exclusions were removed and CI now guards the new links like any other.
+#
+# The URLs below are still on the page and still answer HTTP 404
+# (DEPLOYMENT_NOT_FOUND). They stay until a verified replacement exists:
+#   - this site's own canonical host (the registered canonical address)
+#   - RTK (repo renamed to slimout, private; no public homepage is set)
+# DELETE a line once its target is live again — CI then guards it as normal.
 https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app
-https://claude-code-alpha-nine.vercel.app
-https://claude-code-5crn.vercel.app
-https://daily-debate-site-henrygoldsmith07-9188s-projects.vercel.app
-https://forq-site-henrygoldsmith07-9188s-projects.vercel.app
-https://reflect-site-henrygoldsmith07-9188s-projects.vercel.app
-https://revise-site-henrygoldsmith07-9188s-projects.vercel.app
 https://rtk-site-henrygoldsmith07-9188s-projects.vercel.app
 
 # Private repo — GitHub answers 404 to anonymous crawlers. Remove this line
