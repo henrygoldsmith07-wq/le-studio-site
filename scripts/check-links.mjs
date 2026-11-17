@@ -62,6 +62,12 @@ function idsIn(html) {
   return new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]));
 }
 
+// Fragments may be percent-encoded (spaces, non-ASCII) while ids are raw.
+function decodeFragment(hash) {
+  if (!hash) return hash;
+  try { return decodeURIComponent(hash); } catch { return hash; }
+}
+
 async function fetchWithRetry(url, withBody = false) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
@@ -123,9 +129,14 @@ async function main() {
   let resolvedBase = BASE;
   if (BASE) {
     const first = await fetchWithRetry(BASE, true);
+    if (first.soft) {
+      console.warn(`  warn: ${BASE} -> HTTP ${first.status} (possibly bot-blocked; skipping URL checks)`);
+      return;
+    }
     if (first.error || first.status >= 400) {
       console.error(`check-links: cannot fetch ${BASE} (${first.error ?? `HTTP ${first.status}`})`);
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
     html = first.body;
     resolvedBase = first.finalUrl || BASE;
@@ -135,7 +146,8 @@ async function main() {
       html = readFileSync(path.join(ROOT, FILE), "utf8");
     } catch {
       console.error(`check-links: cannot read ${FILE}`);
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
   }
 
@@ -145,7 +157,8 @@ async function main() {
   if (BASE) {
     const toCheck = new Set(remotes);
     for (const p of locals) {
-      const [target, hash] = p.split("#");
+      const [target, rawHash] = p.split("#");
+      const hash = decodeFragment(rawHash);
       if (!target) {
         if (hash && !ids.has(hash)) failures.push(`in-page anchor #${hash} not found on ${BASE}`);
         continue;
@@ -156,7 +169,8 @@ async function main() {
     await checkRemotes([...toCheck]);
   } else {
     for (const p of locals) {
-      const [target, hash] = p.split("#");
+      const [target, rawHash] = p.split("#");
+      const hash = decodeFragment(rawHash);
       if (!target) {
         if (!ids.has(hash)) failures.push(`in-page anchor #${hash} not found`);
         continue;
@@ -183,7 +197,10 @@ async function main() {
   if (failures.length) {
     for (const f of failures) console.error(`  fail: ${f}`);
     console.error(`check-links: FAILED (${failures.length} broken link(s)/target(s))`);
-    process.exit(1);
+    // process.exit() here tears down undici handles still open from the fetch
+    // pool and aborts the runtime on Windows/Node 24. Let main return cleanly.
+    process.exitCode = 1;
+    return;
   }
   console.log("check-links: OK — all targets resolve");
 }

@@ -95,6 +95,7 @@ if (graph) {
     SITE,
     "https://french-practice-ivory.vercel.app",
     "https://solstice-calendar.vercel.app",
+    "https://food-shopping-os.vercel.app",
     "https://github.com",
   ];
   (function walk(node) {
@@ -192,6 +193,7 @@ try {
   }
 } catch (e) {
   need(false, `data/products.json unreadable: ${e.message}`);
+  products = null; // otherwise the guards below re-throw on a missing products object
 }
 for (const repo of [...html.matchAll(/data-live-repo=["']([^"']+)["']/g)].map((m) => m[1])) {
   if (products) need(repo in products.products, `page references repo with no data entry: ${repo}`);

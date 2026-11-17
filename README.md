@@ -26,7 +26,10 @@ security headers (`nosniff`, referrer and permissions policy) live in
 
 ### Quality budgets (`lighthouserc.json`)
 
-Performance ≥ 0.9 · Accessibility ≥ 0.95 · Best-practices ≥ 0.9 · SEO = 1 · CLS ≤ 0.05.
+Performance ≥ 0.9 · Accessibility ≥ 0.95 · Best-practices ≥ 0.9 · SEO = 1 · CLS ≤ 0.05 ·
+LCP ≤ 2500 ms (warn) · script payload ≤ 15 kB (error) · image payload ≤ 300 kB (warn).
+Both `lighthouserc.json` and `lighthouserc.preview.json` must stay identical; the
+metadata validator fails if their budgets drift apart.
 
 ### Visual regression policy
 

@@ -1,0 +1,14 @@
+# Only the static site files should be deployed (outputDirectory is the repo root).
+# Keep source, CI config and tooling private, matching scripts/serve.mjs's allowlist.
+.github/
+scripts/
+tests/
+node_modules/
+*.md
+package.json
+package-lock.json
+playwright.config.mjs
+lighthouserc.json
+lighthouserc.preview.json
+.vercelignore
+data/analytics.example.json

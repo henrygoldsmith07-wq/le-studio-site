@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+// The page has 28 roadmap cards; axe can exceed Playwright's 30s default on a
+// loaded CI runner. This is a timeout guard, not a relaxation of assertions.
+test.setTimeout(90000);
+
 async function seriousViolations(page) {
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

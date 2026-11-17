@@ -35,7 +35,9 @@ createServer(async (req, res) => {
   try {
     let pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
     if (pathname.endsWith("/")) pathname += "index.html";
-    const segments = pathname.split("/").filter(Boolean);
+    // Split on both separators: on Windows a decoded %5c becomes a path
+    // separator for join(), so checking only "/" would allow a bypass.
+    const segments = pathname.split(/[\\/]/).filter(Boolean);
     const allowed =
       (segments.length === 1 && ROOT_FILES.has(segments[0])) ||
       (segments.length > 1 && PUBLIC_DIRS.has(segments[0]) && segments.every((s) => !s.startsWith(".")));
@@ -46,8 +48,9 @@ createServer(async (req, res) => {
     res.writeHead(200, {
       "content-type": TYPES[extname(file).toLowerCase()] ?? "application/octet-stream",
       "cache-control": "no-store",
-      // Mirror the baseline security headers from vercel.json so local tests
-      // and Lighthouse runs see the same response as the deployed site.
+      // Mirror the baseline security headers from vercel.json so local
+      // Playwright tests see the same response as the deployed site. Lighthouse
+      // CI uses staticDistDir and starts its own server, so it does not see these.
       "x-content-type-options": "nosniff",
       "referrer-policy": "strict-origin-when-cross-origin",
       "permissions-policy": "camera=(), microphone=(), geolocation=()",
