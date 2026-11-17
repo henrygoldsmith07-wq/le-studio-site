@@ -26,7 +26,8 @@ const TIMEOUT_MS = 20000;
 
 const failures = [];
 const warnings = [];
-const softStatuses = new Set([403, 405, 429, 503, 999]);
+// Only bot blocks are non-fatal. 429/503 are retried then fail the run.
+const softStatuses = new Set([403, 405, 999]);
 
 function extract(html) {
   const locals = new Set();
@@ -70,12 +71,13 @@ async function fetchWithRetry(url, withBody = false) {
         headers: { "user-agent": "le-studio-site-link-checker/1.0 (+site quality CI)" },
       });
       const soft = softStatuses.has(res.status) && !res.ok;
+      const retryable = (res.status === 429 || res.status === 503) && attempt < 2;
       // res.url is the post-redirect address. Relative links in the document
       // resolve against it, not against the URL we requested (a preview URL
       // often redirects to a canonical host with a different base path).
       const result = { url, finalUrl: res.url || url, status: res.status, soft };
       if (withBody && (res.ok || (soft && attempt === 2))) result.body = await res.text();
-      if (res.ok || !soft || attempt === 2) return result;
+      if (res.ok || (!soft && !retryable) || attempt === 2) return result;
       await res.arrayBuffer().catch(() => {}); // release the connection before retrying
     } catch (e) {
       if (attempt === 2)
@@ -143,8 +145,11 @@ async function main() {
   if (BASE) {
     const toCheck = new Set(remotes);
     for (const p of locals) {
-      const [target] = p.split("#");
-      if (!target) continue;
+      const [target, hash] = p.split("#");
+      if (!target) {
+        if (hash && !ids.has(hash)) failures.push(`in-page anchor #${hash} not found on ${BASE}`);
+        continue;
+      }
       toCheck.add(new URL(target, resolvedBase).href);
     }
     console.log(`check-links: URL mode — ${BASE} (${toCheck.size} link(s)/asset(s), resolved from ${resolvedBase})`);

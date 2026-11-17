@@ -130,6 +130,22 @@ const smLine = robots.match(/^Sitemap:\s*(\S+)/mi)?.[1];
 need(smLine === `${SITE}/sitemap.xml`, 'robots.txt Sitemap line must point at SITE/sitemap.xml');
 need(/^\s*User-agent:\s*\*\s*$/im.test(robots) && /^\s*Allow:\s*\/\s*$/im.test(robots), "robots.txt must allow all user agents");
 
+// ---- Lighthouse configs must agree, and the preview one must not start a server ----
+try {
+  const localLh = JSON.parse(readFileSync("lighthouserc.json", "utf8"));
+  const previewLh = JSON.parse(readFileSync("lighthouserc.preview.json", "utf8"));
+  need(
+    JSON.stringify(localLh.ci?.assert) === JSON.stringify(previewLh.ci?.assert),
+    "Lighthouse budgets differ between lighthouserc.json and lighthouserc.preview.json"
+  );
+  need(
+    !Object.hasOwn(previewLh.ci?.collect ?? {}, "staticDistDir"),
+    "preview Lighthouse config must not set staticDistDir (breaks remote urls)"
+  );
+} catch (e) {
+  need(false, `Lighthouse configs unreadable: ${e.message}`);
+}
+
 // ---- Local assets referenced by the page must exist ----
 const refs = new Set();
 for (const m of html.matchAll(/(?:src|href|srcset)=["']([^"']+)["']/gi)) {
@@ -152,6 +168,16 @@ for (const src of [...html.matchAll(/<source[^>]+srcset=["']([^"']+)["']/gi)].ma
 // ---- Accessibility baseline: every img needs an alt attribute ----
 for (const img of html.matchAll(/<img\b[^>]*>/gi)) {
   need(/\balt=/.test(img[0]), `<img> without alt attribute: ${img[0].slice(0, 80)}…`);
+}
+
+// Duplicate ids break anchor targets and duplicate CTA names collapse analytics.
+const allIds = [...html.matchAll(/\bid=["']([^"']+)["']/gi)].map((m) => m[1]);
+for (const id of new Set(allIds.filter((v, i) => allIds.indexOf(v) !== i))) {
+  need(false, `duplicate id in page: #${id}`);
+}
+const ctaIds = [...html.matchAll(/data-cta=["']([^"']+)["']/gi)].map((m) => m[1]);
+for (const id of new Set(ctaIds.filter((v, i) => ctaIds.indexOf(v) !== i))) {
+  need(false, `duplicate data-cta id in page: ${id}`);
 }
 
 // ---- Live-status wiring vs generated data ----

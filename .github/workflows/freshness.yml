@@ -5,9 +5,10 @@ name: Content freshness
 # - app screenshots re-captured from the live French app every Monday
 
 on:
+  # One cron only: GitHub starts a separate run for every matching schedule,
+  # so two crons firing on Monday would race to auto-commit to main.
   schedule:
-    - cron: "0 6 * * *" # daily 06:00 UTC — product status
-    - cron: "0 6 * * 1" # Mondays 06:00 UTC — also refreshes screenshots
+    - cron: "0 6 * * *" # daily 06:00 UTC; screenshots run on Mondays via the output below
   workflow_dispatch:
     inputs:
       screenshots:
@@ -25,7 +26,17 @@ jobs:
   product-status:
     name: Refresh GitHub product status
     runs-on: ubuntu-latest
+    outputs:
+      is_monday: ${{ steps.when.outputs.is_monday }}
     steps:
+      - name: Is it Monday?
+        id: when
+        run: |
+          if [ "$(date -u +%u)" = "1" ]; then
+            echo "is_monday=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_monday=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -33,6 +44,12 @@ jobs:
       - env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/fetch-github-data.mjs
+      # GITHUB_TOKEN pushes do not trigger quality.yml, so validate here before
+      # committing refreshed data to main.
+      - name: Validate refreshed data
+        run: |
+          node scripts/validate-meta.mjs
+          node scripts/check-links.mjs --offline
       - uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore(data): refresh product status from GitHub"
@@ -41,8 +58,11 @@ jobs:
   screenshots:
     name: Re-capture app screenshots
     runs-on: ubuntu-latest
+    # Auto-commit does not rebase, so serialize after the data commit. With a
+    # single daily cron there is only one run per day.
+    needs: product-status
     if: >-
-      (github.event_name == 'schedule' && github.event.schedule == '0 6 * * 1') ||
+      (github.event_name == 'schedule' && needs.product-status.outputs.is_monday == 'true') ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.screenshots == 'true')
     steps:
       - uses: actions/checkout@v4

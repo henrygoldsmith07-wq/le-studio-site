@@ -12,8 +12,9 @@ CI tooling only; the deployed artifact stays plain static files.
 ## Deploy
 
 Vercel project, Framework Preset: **Other**, no build command, output
-directory `.` (repo root). Cache headers for images/assets/data live in
-`vercel.json`.
+directory `.` (repo root). Cache headers for images/assets/data and the baseline
+security headers (`nosniff`, referrer and permissions policy) live in
+`vercel.json`; the local static server sends the same security headers.
 
 ## CI
 
@@ -63,7 +64,7 @@ npm run serve             # static server on :4173
 
 ## Live product status & CTA tracking
 
-Cards marked `data-live-repo` render stars/activity/release info client-side
+Cards marked `data-live-repo` render stars/activity/issue counts client-side
 from `data/products.json` (refreshed daily by CI). Progressive enhancement:
 if the fetch fails the page is unchanged.
 

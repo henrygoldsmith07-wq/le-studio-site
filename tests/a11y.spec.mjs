@@ -28,6 +28,14 @@ test("axe dark mode: no critical or serious violations", async ({ browser }) => 
   await context.close();
 });
 
+test("axe: main landmark and content regions are present", async ({ page }) => {
+  await page.goto("/");
+  const results = await new AxeBuilder({ page })
+    .withRules(["landmark-one-main", "region"])
+    .analyze();
+  expect(results.violations).toEqual([]);
+});
+
 test("keyboard: skip link is the first tab stop and targets a real region", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");

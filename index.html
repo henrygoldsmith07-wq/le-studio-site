@@ -60,6 +60,10 @@
     header nav { order:3; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; width:calc(100% + clamp(32px,8vw,44px)); margin:2px calc(clamp(16px,4vw,22px) * -1) 0; padding:2px clamp(16px,4vw,22px) 4px; scroll-snap-type:x proximity; scrollbar-width:none; gap:0; justify-content:flex-start; }
     header nav::-webkit-scrollbar { display:none; }
     header nav > * { scroll-snap-align:start; flex:0 0 auto; }
+    /* The two-row mobile header is ~106px tall; keep anchors below it. */
+    [id] { scroll-margin-top:116px; }
+    /* Keep the primary CTA visible in the horizontally scrolling nav. */
+    header nav a.cta { position:sticky; right:0; }
   }
   .hero { text-align:center; padding:clamp(36px,7vw,56px) 0 clamp(28px,5vw,40px); }
   .hero img { width:84px; height:84px; border-radius:22px; box-shadow:0 12px 40px rgba(0,0,0,.18); }
@@ -80,7 +84,7 @@
   h2.sec { text-align:center; font-size:clamp(22px,4vw,30px); letter-spacing:-.02em; margin:40px 0 8px; }
   p.secsub { text-align:center; color:var(--ls-ink2); margin-bottom:22px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
-  .card { background:var(--ls-surface); border:1px solid var(--ls-line); border-radius:18px; padding:20px; }
+  .card { background:var(--ls-surface); border:1px solid var(--ls-line); border-radius:18px; padding:20px; min-width:0; }
   .card h3 { font-size:15px; margin:8px 0 4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .card p { font-size:13px; color:var(--ls-ink2); }
   .kick { text-align:center; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ls-ink3); margin:26px 0 12px; }
@@ -109,12 +113,18 @@
   details:first-of-type { border-top:0; }
   summary { cursor:pointer; font-weight:700; font-size:14px; list-style:none; min-height:44px; display:flex; align-items:center; }
   summary::-webkit-details-marker { display:none; }
+   summary::after { content:""; margin-left:auto; flex-shrink:0; width:8px; height:8px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); transition:transform .15s ease; }
+   details[open] summary::after { transform:rotate(225deg); }
   details p { margin-top:8px; font-size:13px; color:var(--ls-ink2); }
   footer { border-top:1px solid var(--ls-line); padding:26px 0 40px; text-align:center; color:var(--ls-ink3); font-size:12px; margin-top:24px; }
-  footer a { color:var(--ls-ink2); }
+  footer a { color:var(--ls-ink2); display:inline-block; padding:10px 2px; }
+  /* Keep card grids within the viewport at very narrow widths (e.g. 400%
+     zoom). Declared after the base grid rules so it wins the cascade. */
+  @media (max-width:400px) { .products, .grid { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion: reduce) {
     a.cta, header nav a { transition:none; }
     a.cta:hover { transform:none; }
+    summary::after { transition:none; }
   }
 </style>
 <script type="application/ld+json">
@@ -228,7 +238,7 @@
   <header>
     <img src="./icon-192.png" alt="" aria-hidden="true" width="192" height="192" decoding="async">
     <b>Le Studio</b>
-    <nav aria-label="Products">
+    <nav aria-label="Primary">
       <a href="#french">French</a>
       <a href="#chrono">Chrono</a>
       <a href="#forq">Forq</a>
@@ -238,6 +248,7 @@
     </nav>
   </header>
 
+  <main>
   <section class="hero">
     <img src="./icon-192.png" alt="" aria-hidden="true" width="192" height="192" fetchpriority="high" decoding="async">
     <h1>Calm tools.<br>Honest by design.</h1>
@@ -611,6 +622,8 @@ Next milestone      B1 speaking</pre>
       <p>Fake retailer prices, DNA-based diet claims, employer wellness spying, or forced login walls on offline cores. Forq’s in-app capability register says this plainly.</p>
     </details>
   </section>
+
+  </main>
 
   <footer>
     Le Studio family · French · Chrono · Forq ·

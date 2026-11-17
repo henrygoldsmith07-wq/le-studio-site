@@ -1,6 +1,6 @@
 {
-  "$comment": "Opt-in switch for privacy-preserving analytics. Copy this file to data/analytics.json to enable. Plausible is cookieless, stores no personal data and sets no identifiers. Delete data/analytics.json to disable again. This file is gitignored so it never ships by accident.",
+  "$comment": "Opt-in switch for privacy-preserving analytics. Copy this file to data/analytics.json and replace example.com with the domain registered in Plausible. Plausible is cookieless, stores no personal data and sets no identifiers. Delete data/analytics.json to disable again. This file is gitignored so it never ships by accident.",
   "provider": "plausible",
-  "domain": "le-studio-site-henrygoldsmith07-9188s-projects.vercel.app",
+  "domain": "example.com",
   "cookieless": true
 }

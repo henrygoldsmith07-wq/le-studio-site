@@ -38,7 +38,7 @@
     var bits = [];
     if (typeof p.stars === "number" && p.stars > 0) bits.push("\u2605 " + compact(p.stars));
     if (p.pushedAt) bits.push(ago(p.pushedAt));
-    if (p.openIssues > 0) bits.push(p.openIssues + " open issues");
+    if (p.openIssues > 0) bits.push(p.openIssues + (p.openIssues === 1 ? " open issue" : " open issues"));
     return bits.join(" \u00b7 ");
   }
   fetch("./data/products.json", { cache: "no-cache" })

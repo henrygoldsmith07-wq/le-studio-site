@@ -17,6 +17,18 @@ test.describe("visual regression", () => {
       const page = await context.newPage();
       await page.goto("/");
       await page.waitForLoadState("networkidle");
+      // Full-page screenshots do not trigger loading="lazy" images. Scroll
+      // through the document first so the app screenshots are actually part
+      // of what the baseline verifies, then return to the top.
+      await page.evaluate(async () => {
+        const step = window.innerHeight;
+        for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 80));
+        }
+        window.scrollTo(0, 0);
+      });
+      await page.waitForLoadState("networkidle");
       await page.waitForTimeout(500); // let live-status fetch settle
       await expect(page).toHaveScreenshot(`${c.name}.png`, { fullPage: true });
       await context.close();

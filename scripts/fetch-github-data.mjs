@@ -51,8 +51,11 @@ async function gh(pathname, attempt = 1) {
 
 async function main() {
   let previous = {};
+  let previousGeneratedAt = null;
   try {
-    previous = JSON.parse(readFileSync("data/products.json", "utf8")).products ?? {};
+    const parsed = JSON.parse(readFileSync("data/products.json", "utf8"));
+    previous = parsed.products ?? {};
+    previousGeneratedAt = parsed.generatedAt ?? null;
   } catch {}
 
   const products = {};
@@ -116,10 +119,17 @@ async function main() {
   );
 
   const ordered = Object.fromEntries(Object.entries(products).sort(([a], [b]) => a.localeCompare(b)));
+  const sortedPrevious = Object.fromEntries(Object.entries(previous).sort(([a], [b]) => a.localeCompare(b)));
+  const unchanged = JSON.stringify(ordered) === JSON.stringify(sortedPrevious);
+  // A retained entry from a 404 is last-known data, not a fresh snapshot. If
+  // nothing changed, keep the old timestamp so no commit looks freshly
+  // refreshed and git-auto-commit-action has nothing to commit.
+  const generatedAt = unchanged && previousGeneratedAt ? previousGeneratedAt : new Date().toISOString();
+  if (unchanged) console.log("  no product data changed; keeping previous generatedAt");
   mkdirSync("data", { recursive: true });
   writeFileSync(
     "data/products.json",
-    JSON.stringify({ generatedAt: new Date().toISOString(), source: "api.github.com", products: ordered }, null, 2) + "\n"
+    JSON.stringify({ generatedAt, source: "api.github.com", products: ordered }, null, 2) + "\n"
   );
   console.log(`fetch-github-data: wrote ${Object.keys(ordered).length} entr(ies) -> data/products.json`);
 
