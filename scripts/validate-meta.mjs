@@ -153,7 +153,7 @@ for (const m of html.matchAll(/(?:src|href|srcset)=["']([^"']+)["']/gi)) {
   for (const part of m[1].split(",")) {
     let u = part.trim().split(/\s+/)[0];
     if (!u || u.startsWith("#")) continue;
-    if (/^(https?:|mailto:|tel:|data:)/i.test(u)) continue;
+    if (/^(https?:|mailto:|tel:|data:|javascript:)/i.test(u) || u.startsWith("//")) continue;
     u = u.replace(/\?[^?]*$/, "").split("#")[0];
     if (u) refs.add(u.replace(/^\//, ""));
 }
@@ -162,8 +162,9 @@ for (const r of ["assets/app.js", ...refs]) {
   need(existsSync(r), `referenced asset missing on disk: ${r}`);
 }
 for (const src of [...html.matchAll(/<source[^>]+srcset=["']([^"']+)["']/gi)].map((m) => m[1])) {
-  const f = src.split(/\s+/)[0].replace(/^\//, "");
-  need(existsSync(f), `<picture> source missing on disk: ${f}`);
+  const f = src.split(/\s+/)[0];
+  if (/^https?:\/\//i.test(f) || f.startsWith("//")) continue;
+  need(existsSync(f.replace(/^\//, "")), `<picture> source missing on disk: ${f}`);
 }
 
 // ---- Accessibility baseline: every img needs an alt attribute ----
