@@ -88,6 +88,7 @@ try {
 const updated = [];
 const seen = new Map();
 for (const t of TARGETS) {
+  if (ONLY && !ONLY.includes(t.name)) continue;
   if (!shots.has(t.name)) {
     if (existsSync(`screenshots/${t.name}.png`))
       console.warn(`  keep: screenshots/${t.name}.png (capture failed, previous version kept)`);
