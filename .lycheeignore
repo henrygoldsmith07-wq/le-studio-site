@@ -8,11 +8,7 @@
 # The URLs below are still on the page and still answer HTTP 404
 # (DEPLOYMENT_NOT_FOUND). They stay until a verified replacement exists:
 #   - this site's own canonical host (the registered canonical address)
-#   - RTK (repo renamed to slimout, private; no public homepage is set)
+#   - RTK (repo renamed to slimout, public since 2026-12-26; no public homepage is set)
 # DELETE a line once its target is live again — CI then guards it as normal.
 https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app
 https://rtk-site-henrygoldsmith07-9188s-projects.vercel.app
-
-# Private repo — GitHub answers 404 to anonymous crawlers. Remove this line
-# if/when the repo is made public.
-https://github.com/henrygoldsmith07-wq/food-shopping-os
