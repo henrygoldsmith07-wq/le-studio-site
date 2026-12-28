@@ -37,7 +37,8 @@ function extract(html) {
     for (let part of parts) {
       part = part.trim().split(/\s+/)[0];
       if (!part || part === "#" || /^(mailto:|tel:|data:|javascript:)/i.test(part)) continue;
-      if (/^https?:\/\//i.test(part)) remotes.add(part);
+      if (part.startsWith("//")) remotes.add(`https:${part}`);
+      else if (/^https?:\/\//i.test(part)) remotes.add(part);
       else locals.add(part);
     }
   };
