@@ -96,6 +96,10 @@ if (graph) {
     "https://french-practice-ivory.vercel.app",
     "https://solstice-calendar.vercel.app",
     "https://food-shopping-os.vercel.app",
+    "https://revise-gray.vercel.app",
+    "https://arise-jet-six.vercel.app",
+    "https://emotion-tracker-ten.vercel.app",
+    "https://daily-debate-brown.vercel.app",
     "https://github.com",
   ];
   (function walk(node) {
