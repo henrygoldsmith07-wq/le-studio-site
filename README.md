@@ -48,8 +48,8 @@ published in `data/products.json` (refreshed daily from the GitHub API); the
 dead URLs from the 2026-08-21 migration were replaced with those verified
 destinations and their exclusions removed, so CI now guards them. The only
 remaining exclusions are this site's own canonical host (the registered
-address), the RTK app (repo renamed to slimout, no public homepage) and a
-private repo. Delete a line once its target is reachable again — CI then guards it
+address) and the RTK app (repo renamed to slimout, no public homepage).
+Delete a line once its target is reachable again — CI then guards it
 like every other link.
 
 ## Scripts
