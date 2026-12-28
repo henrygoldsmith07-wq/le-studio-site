@@ -9,7 +9,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/">
 <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0a0d10" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Le Studio — French, Chrono & Forq">
 <meta property="og:description" content="Speak French, protect your calendar, plan meals honestly. Local-first tools with a calm monochrome design.">
 <meta property="og:site_name" content="Le Studio">
@@ -36,9 +36,14 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --ls-bg:#0b0b0d; --ls-surface:#17171a; --ls-line:#34343a; --ls-ink:#f4f4f5;
+      --ls-bg:#0a0d10; --ls-surface:#17171a; --ls-line:#34343a; --ls-ink:#e6e6e8;
       --ls-ink2:#b2b2ba; --ls-ink3:#8f8f99;
     }
+    h1 { font-weight:700; }
+    a.cta { font-weight:600; }
+    summary { font-weight:600; }
+    .shots img { filter:brightness(.9); }
+    .product, .card, .stat, .privacy, .faq { box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
   }
   * { box-sizing:border-box; margin:0; }
   body { background:var(--ls-bg); color:var(--ls-ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; }
