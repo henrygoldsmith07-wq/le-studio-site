@@ -87,6 +87,21 @@ if (graph) {
     }
     need(app.offers?.price === "0" || Number(app.offers?.price) === 0, `product ${app.name}: offer price must be 0`);
   }
+  // every product CTA on the page must be listed in the JSON-LD ItemList
+  // (URLs excluded in .lycheeignore, e.g. the dead RTK site, are skipped)
+  let ignoredLinks = [];
+  try {
+    ignoredLinks = readFileSync(".lycheeignore", "utf8").split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+  } catch {}
+  const listedUrls = new Set((itemList?.itemListElement ?? []).map((i) => (i.item?.url ?? "").replace(/\/$/, "")));
+  for (const m of html.matchAll(/<a\b[^>]*>/gi)) {
+    const tag = m[0];
+    if (!/class="cta"/.test(tag)) continue;
+    const href = tag.match(/href="([^"]+)"/)?.[1] ?? "";
+    if (!/^https?:\/\//i.test(href)) continue;
+    if (ignoredLinks.some((i) => href.startsWith(i))) continue;
+    need(listedUrls.has(href.replace(/\/$/, "")), `product CTA ${href} is not in the JSON-LD ItemList`);
+  }
   const faq = graph.find((n) => n["@type"] === "FAQPage");
   if (faq) need((faq.mainEntity ?? []).length >= 4, "FAQPage needs >=4 questions");
 
