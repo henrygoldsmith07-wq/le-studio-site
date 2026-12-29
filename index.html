@@ -123,12 +123,6 @@
   /* Keep card grids within the viewport at very narrow widths (e.g. 400%
      zoom). Declared after the base grid rules so it wins the cascade. */
   @media (max-width:400px) { .products, .grid { grid-template-columns:1fr; } }
-  @media (prefers-reduced-motion: reduce) {
-    a.cta, header nav a { transition:none; }
-    a.cta:hover { transform:none; }
-    .product:hover, .card:hover, .stat:hover { transform:none; }
-    summary::after { transition:none; }
-  }
   .product, .card, .stat, .privacy, .faq { box-shadow:0 1px 2px rgba(16,24,40,.04), 0 10px 28px rgba(16,24,40,.06); }
   .product, .card, .stat { transition:transform .18s ease, box-shadow .18s ease; }
   .product:hover, .card:hover, .stat:hover { transform:translateY(-2px); box-shadow:0 2px 4px rgba(16,24,40,.05), 0 16px 36px rgba(16,24,40,.10); }
@@ -139,6 +133,14 @@
     summary { font-weight:600; }
     .shots img { filter:brightness(.9); }
     .product, .card, .stat, .privacy, .faq { box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+    .product:hover, .card:hover, .stat:hover { box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 2px 6px rgba(0,0,0,.5), 0 20px 44px rgba(0,0,0,.55); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    a.cta, header nav a { transition:none; }
+    a.cta:hover { transform:none; }
+    .product, .card, .stat { transition:none; }
+    .product:hover, .card:hover, .stat:hover { transform:none; }
+    summary::after { transition:none; }
   }
 </style>
 <script type="application/ld+json">
