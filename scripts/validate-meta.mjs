@@ -8,6 +8,7 @@
  *   SITE_URL=https://example.com node scripts/validate-meta.mjs
  */
 import { readFileSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 const SITE = (
   process.env.SITE_URL ||
@@ -222,6 +223,22 @@ if (products) {
   const wired = new Set([...html.matchAll(/data-live-repo=["']([^"']+)["']/g)].map((m) => m[1]));
   for (const repo of Object.keys(products.products)) {
     if (!wired.has(repo)) warnings.push(`products.json entry never rendered on page: ${repo}`);
+  }
+}
+
+
+// ---- Product screenshots must be three different images ----
+// The capture script keeps a duplicate instead of overwriting, so a stale
+// placeholder can survive every refresh. Fail instead of shipping three copies.
+{
+  const names = ["home", "arena", "vocab"];
+  for (const ext of ["png", "webp"]) {
+    const hashes = names.map((n) => {
+      const p = `screenshots/${n}.${ext}`;
+      return existsSync(p) ? createHash("sha256").update(readFileSync(p)).digest("hex") : null;
+    });
+    if (hashes.some((h) => !h)) continue;
+    need(new Set(hashes).size === hashes.length, `screenshots/*.${ext} are not distinct images (${names.join("/")} share one file)`);
   }
 }
 
