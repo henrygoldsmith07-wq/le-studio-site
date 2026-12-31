@@ -37,7 +37,7 @@ Baselines live in `tests/visual.spec.mjs-snapshots/`. **Both pull requests and
 pushes to `main` enforce comparison** — a layout change fails CI until the
 baselines are refreshed deliberately: run the *Update visual baselines*
 workflow (Actions tab), review the snapshots PR it opens, and merge it. That
-merge is the approval step; nothing auto-commits new baselines. To preview a
+merge is the approval step; nothing auto-commits new baselines. If the workflow's PR step fails because Actions cannot open pull requests, the run still uploads the visual-baselines-linux artifact: download it, commit the PNGs on a branch by hand, and open the PR that way - the same review-and-merge approval applies. To preview a
 change locally first: `npm run test:update`.
 
 ### Broken links

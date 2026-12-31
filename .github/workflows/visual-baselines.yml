@@ -32,6 +32,8 @@ jobs:
           path: tests/visual.spec.mjs-snapshots/
           retention-days: 14
       - name: Open baseline-review PR
+        id: pr
+        continue-on-error: true
         uses: peter-evans/create-pull-request@v6
         with:
           branch: chore/visual-baselines
@@ -46,3 +48,21 @@ jobs:
             Merging this PR is the explicit approval step; quality CI will then
             enforce against these baselines.
           labels: visual
+      - name: Explain how to apply the refreshed snapshots
+        if: steps.pr.outcome == 'failure'
+        run: |
+          {
+            echo '### Snapshots refreshed, but the review PR could not be opened'
+            echo ''
+            echo 'GitHub Actions is not permitted to create or approve pull requests in this repository, so the step above failed.'
+            echo 'The refreshed baselines are already uploaded as the visual-baselines-linux artifact of this run.'
+            echo ''
+            echo 'To apply them:'
+            echo ''
+            echo '1. Download the visual-baselines-linux artifact from this run.'
+            echo '2. Commit the PNGs into the snapshots directory on a branch and open a PR.'
+            echo '3. Review the image diff and merge - that merge is the approval step.'
+            echo ''
+            echo 'To let the workflow open that PR itself, enable Allow GitHub Actions to create and approve pull requests in Settings, Actions, General, Workflow permissions.'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo '::notice::Baselines uploaded as the visual-baselines-linux artifact. Apply them by hand, or enable Actions PR creation in Settings.'
