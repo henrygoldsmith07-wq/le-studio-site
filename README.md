@@ -81,3 +81,17 @@ ship by accident; delete it to disable again.
 
 Monochrome stroke icons (no emoji in chrome). Token colours match
 `@le-studio/tokens`.
+
+## Scripted checks
+
+Run one command and read pass/fail before opening a PR. Recurring miss classes and the check that catches each:
+
+| Miss class | Caught by |
+| --- | --- |
+| a referenced asset or picture source missing on disk | `npm run validate` |
+| duplicate `id` or duplicate `data-cta` in the page | `npm run validate` |
+| a product CTA missing from the JSON-LD ItemList | `npm run validate` |
+| the three app screenshots are byte-identical | `npm run validate` |
+| a dead external link | `npm run check:links` |
+| a dark-mode or reduced-motion rule that lost the cascade, contrast below AA | `npm run test` (visual regression + axe) |
+| CLS, LCP and performance budgets | Lighthouse CI |
